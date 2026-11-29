@@ -155,8 +155,9 @@ export function Community({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
           ))}</T>
         </div>
         <T>{headingLevel === 2 && (
-          <div className="mt-8 grid auto-rows-fr gap-4 md:grid-cols-3">
+          <div className="mt-8 grid auto-rows-fr gap-4 md:grid-cols-2">
             <Link to="/comunidade" className="btn-ghost grid h-full min-h-16 w-full min-w-0 grid-cols-[1rem_minmax(0,1fr)_1rem] text-center"><span aria-hidden="true" /><span className="min-w-0"><T>{"Explora a comunidade "}</T></span><ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link to="/quem-ja-faz-parte" className="btn-ghost grid h-full min-h-16 w-full min-w-0 grid-cols-[1rem_minmax(0,1fr)_1rem] border-primary text-center text-primary"><span aria-hidden="true" /><span className="min-w-0"><T>{"Quem já faz parte"}</T></span><ArrowRight size={16} aria-hidden="true" /></Link>
             <Link to="/parceiros-de-treino" className="btn-ghost grid h-full min-h-16 w-full min-w-0 grid-cols-[1rem_minmax(0,1fr)_1rem] text-center"><span aria-hidden="true" /><span className="min-w-0"><T>{"Como encontrar parceiros"}</T></span><ArrowRight size={16} aria-hidden="true" /></Link>
             <Link to="/coaches-comunidades" className="btn-ghost grid h-full min-h-16 w-full min-w-0 grid-cols-[1rem_minmax(0,1fr)_1rem] border-primary text-center hover:bg-primary hover:text-background"><span aria-hidden="true" /><span className="min-w-0"><T>{"És coach ou representas uma comunidade?"}</T></span><ArrowRight size={16} aria-hidden="true" /></Link>
           </div>

@@ -10,6 +10,7 @@ const nav = [
   { to: "/como-funciona", label: "Como funciona" },
   { to: "/app", label: "A app" },
   { to: "/comunidade", label: "Comunidade" },
+  { to: "/quem-ja-faz-parte", label: "Quem já faz parte" },
   { to: "/loja", label: "Loja" },
   { to: "/contactos", label: "Contactos" },
 ] as const;
@@ -38,7 +39,7 @@ export function Header() {
           <Logo size={48} />
           <Localized as="img" src={wordmark} alt="Hybrid Hub" className="h-auto w-[84px] min-[360px]:w-[104px] sm:w-[160px] lg:w-[138px] xl:w-[160px]" width={1920} height={500} />
         </Link>
-        <nav className="hidden items-center gap-4 xl:gap-7 lg:flex">
+        <nav className="hidden items-center gap-4 xl:flex">
           <T>{nav.map((n) => (
             <Link key={n.to} to={n.to} className="text-xs font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground" activeProps={{ className: "text-primary" }} activeOptions={{ exact: true }}>
               <T>{n.label}</T>
@@ -47,13 +48,13 @@ export function Header() {
         </nav>
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         <LanguageSelector onChange={() => setOpen(false)} />
-        <Localized as="button" className="flex min-h-10 min-w-8 items-center justify-center sm:min-w-10 lg:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Localized as="button" className="flex min-h-10 min-w-8 items-center justify-center sm:min-w-10 xl:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
           <T>{open ? <X /> : <Menu />}</T>
         </Localized>
         </div>
       </div>
       <T>{open && (
-        <nav className="flex flex-col gap-1 border-t border-border bg-background px-5 py-4 lg:hidden">
+        <nav className="flex max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto border-t border-border bg-background px-5 py-4 xl:hidden">
           <T>{nav.map((n) => (
             <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="py-3 text-2xl font-extrabold uppercase">
               <T>{n.label}</T>
