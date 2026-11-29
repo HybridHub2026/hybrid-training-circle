@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "../components/site/Header";
 import { Footer } from "../components/site/Footer";
+import { FloatingContact } from "../components/site/FloatingContact";
 import { Link, T, useLanguage } from "@/i18n";
 import { AutomaticLanguage } from "@/i18n/AutomaticLanguage";
 
@@ -122,7 +123,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const privatePage = useRouterState({ select: (state: { location: { pathname: string } }) => state.location.pathname === "/inscritos" });
+  const pathname = useRouterState({ select: (state: { location: { pathname: string } }) => state.location.pathname });
+  const privatePage = pathname === "/inscritos";
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -132,6 +134,7 @@ function RootComponent() {
         <Outlet />
       </main>
       {!privatePage && <Footer />}
+      {!privatePage && <FloatingContact key={pathname} />}
     </QueryClientProvider>
   );
 }

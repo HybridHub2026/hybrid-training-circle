@@ -142,7 +142,7 @@ function Contactos() {
               <p className="mt-4 text-muted-foreground"><T>{"Obrigado pelo teu contacto. Recebemos a tua mensagem e responderemos assim que possível."}</T></p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="mt-10 flex flex-col gap-6">
+            <form id="formulario-contacto" onSubmit={handleSubmit} noValidate className="mt-10 flex scroll-mt-24 flex-col gap-6">
               {/* Honeypot anti-spam (invisível para humanos) */}
               <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
