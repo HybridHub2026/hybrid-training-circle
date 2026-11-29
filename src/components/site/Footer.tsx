@@ -47,7 +47,7 @@ export function Footer() {
           <Link to="/quem-ja-faz-parte" className="hover:text-foreground"><T>{"Quem já faz parte"}</T></Link>
         </div>
         <div className="justify-self-end md:justify-self-start">
-          <span className="eyebrow block max-w-40"><T>{"Fala connosco"}</T></span>
+          <span className="eyebrow block max-w-40"><T>{"Segue-nos e conversa"}</T></span>
           <div className="mt-3 flex gap-3 md:mt-4">
             <T>{socials.map(({ label, icon: Icon, href }) =>
               href ? (
