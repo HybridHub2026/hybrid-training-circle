@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.hybridhub.app",
+      "sha256_cert_fingerprints": [
+        "2E:47:C6:4A:08:25:D3:47:E7:47:1A:7A:34:02:88:93:50:B0:08:1F:C6:88:91:16:C5:1D:1E:49:18:86:A4:45"
+      ]
+    }
+  }
+]
