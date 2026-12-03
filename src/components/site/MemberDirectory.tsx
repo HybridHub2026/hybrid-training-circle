@@ -1,6 +1,6 @@
 import { Dumbbell, Users, ArrowRight } from "lucide-react";
 import { Link, T, useLanguage } from "@/i18n";
-import { ProfileCard } from "./ProfileCard";
+import { ProfileCarousel } from "./ProfileCarousel";
 import type { MemberProfile } from "./member-profiles";
 
 export function MemberDirectory({
@@ -82,11 +82,7 @@ export function MemberDirectory({
               </T>
             </p>
             {profiles.length ? (
-              <div className="mt-7 grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {profiles.map((profile) => (
-                  <ProfileCard key={profile.id} profile={profile} />
-                ))}
-              </div>
+              <ProfileCarousel profiles={profiles} kind={kind} />
             ) : (
               <div className="mt-7 flex flex-col items-start gap-4 rounded-sm border border-dashed border-primary/40 bg-card p-6 sm:flex-row sm:gap-5 md:p-8">
                 <Icon size={28} className="shrink-0 text-primary" aria-hidden="true" />
