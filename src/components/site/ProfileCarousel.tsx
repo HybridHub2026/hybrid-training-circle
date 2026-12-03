@@ -179,7 +179,7 @@ export function ProfileCarousel({
         aria-label={c[kind]}
         onScroll={measure}
         onKeyDown={keyboard}
-        className="relative flex snap-x snap-mandatory items-stretch gap-6 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        className="relative flex snap-x snap-mandatory items-start gap-6 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
       >
         {profiles.map((profile) => (
           <li
