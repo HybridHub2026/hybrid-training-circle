@@ -35,7 +35,7 @@ export function ProfileCard({
           <MapPin size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
           {[profile.city, profile.country[language]].filter(Boolean).join(", ")}
         </p>
-        <p className="mt-4 flex-1 leading-relaxed text-muted-foreground">
+        <p className="mt-4 flex-1 text-[14px] leading-relaxed text-muted-foreground lg:text-[15px]">
           {profile.description[language]}
         </p>
         <ul
