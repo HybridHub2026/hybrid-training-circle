@@ -2,6 +2,7 @@ import { Dumbbell, Users, MapPin } from "lucide-react";
 import { translateText, useLanguage } from "@/i18n";
 import type { Language } from "@/i18n/language";
 import type { MemberProfile } from "./member-profiles";
+import { ProfileDescription } from "./ProfileDescription";
 
 export function ProfileCard({
   profile,
@@ -35,9 +36,7 @@ export function ProfileCard({
           <MapPin size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
           {[profile.city, profile.country[language]].filter(Boolean).join(", ")}
         </p>
-        <p className="mt-4 flex-1 text-[14px] leading-relaxed text-muted-foreground lg:text-[15px]">
-          {profile.description[language]}
-        </p>
+        <ProfileDescription text={profile.description[language]} name={profile.name} language={language} />
         <ul
           className="mt-5 flex flex-wrap gap-2"
           aria-label={language === "es" ? "Deportes" : language === "en" ? "Sports" : "Modalidades"}
