@@ -56,7 +56,7 @@ export function Header() {
       <T>{open && (
         <nav className="flex max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto border-t border-border bg-background px-5 py-4 xl:hidden">
           <T>{nav.map((n) => (
-            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="py-3 text-lg font-extrabold uppercase sm:text-2xl">
+            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="py-2 text-lg font-extrabold uppercase sm:py-3 sm:text-2xl">
               <T>{n.label}</T>
             </Link>
           ))}</T>
