@@ -29,7 +29,7 @@ export function Footer() {
   return (
     <footer className="border-t border-border">
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] gap-x-5 gap-y-9 px-5 py-10 md:grid-cols-3 md:gap-12 md:px-10 md:py-16">
-        <div className="order-last col-span-2 flex flex-col items-center md:order-first md:col-span-1 md:items-start">
+        <div className="order-last col-span-2 flex flex-col items-center md:order-first md:col-span-1 md:justify-self-start">
           <div className="flex items-center gap-3">
             <Logo />
             <Localized as="img" src={wordmark} alt="Hybrid Hub" className="h-7 w-auto" />
