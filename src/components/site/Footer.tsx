@@ -37,14 +37,12 @@ export function Footer() {
           <p className="mt-3 text-center text-xs tracking-[0.16em] text-foreground sm:text-sm sm:tracking-[0.3em] md:mt-4"><T>{"TRAIN • CONNECT • COMPETE"}</T></p>
         </div>
         <div className="flex min-w-0 flex-col gap-2.5 text-sm text-muted-foreground md:gap-3">
-          <span className="eyebrow mb-1 md:mb-2"><T>{"Legal"}</T></span>
+          <span className="eyebrow mb-1 md:mb-2"><T>{"Legal e apoio"}</T></span>
           <Link to="/privacidade" className="hover:text-foreground"><T>{"Política de Privacidade"}</T></Link>
           <Link to="/termos" className="hover:text-foreground"><T>{"Termos e Condições"}</T></Link>
           <Link to="/cookies" className="hover:text-foreground"><T>{"Cookies"}</T></Link>
           <Link to="/faq" className="hover:text-foreground"><T>{"FAQ"}</T></Link>
           <Link to="/contactos" className="hover:text-foreground"><T>{"Contacto"}</T></Link>
-          <Link to="/coaches-comunidades" className="hover:text-foreground"><T>{"Coaches e comunidades"}</T></Link>
-          <Link to="/quem-ja-faz-parte" className="hover:text-foreground"><T>{"Quem já faz parte"}</T></Link>
         </div>
         <div className="justify-self-end md:justify-self-start">
           <span className="eyebrow block max-w-40"><T>{"Segue-nos e conversa"}</T></span>
