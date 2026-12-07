@@ -14,8 +14,11 @@ export function ProfileCard({
   const currentLanguage = useLanguage();
   const language = languageOverride ?? currentLanguage;
   const Icon = profile.kind === "coach" ? Dumbbell : Users;
-  // Luis Veiga uses the wide FORJA wordmark: preserve the entire logo in its frame.
-  const imageFit = profile.id === "f7012ba7-550d-4d63-84db-f5fa6725e7da" ? "object-contain" : "object-cover";
+  // Preserve the full wide wordmarks in their image frames.
+  const imageFit = [
+    "f7012ba7-550d-4d63-84db-f5fa6725e7da",
+    "9c250579-d7ef-45c6-ba91-41efe8627b37",
+  ].includes(profile.id) ? "object-contain" : "object-cover";
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-sm border border-border bg-card">
       {profile.image ? (
