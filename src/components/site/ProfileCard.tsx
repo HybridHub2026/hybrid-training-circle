@@ -14,20 +14,24 @@ export function ProfileCard({
   const currentLanguage = useLanguage();
   const language = languageOverride ?? currentLanguage;
   const Icon = profile.kind === "coach" ? Dumbbell : Users;
-  // Preserve the full wide wordmarks in their image frames.
-  const imageFit = [
-    "f7012ba7-550d-4d63-84db-f5fa6725e7da",
-    "9c250579-d7ef-45c6-ba91-41efe8627b37",
-  ].includes(profile.id) ? "object-contain" : "object-cover";
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-sm border border-border bg-card">
       {profile.image ? (
-        <img
-          src={profile.image.src}
-          alt={profile.image.alt[language]}
-          loading="lazy"
-          className={`aspect-[4/3] w-full ${imageFit}`}
-        />
+        <div className="relative isolate aspect-[4/3] w-full shrink-0 overflow-hidden bg-black">
+          <img
+            src={profile.image.src}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-xl brightness-[0.3]"
+          />
+          <img
+            src={profile.image.src}
+            alt={profile.image.alt[language]}
+            loading="lazy"
+            className="relative h-full w-full object-contain"
+          />
+        </div>
       ) : (
         <div className="flex aspect-[4/3] items-center justify-center bg-muted">
           <Icon className="h-14 w-14 text-primary" aria-hidden="true" />
