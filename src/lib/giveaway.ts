@@ -1,12 +1,10 @@
 export const categories = {
   men: "Open masculina",
   women: "Open feminina",
-  proMen: "Pro masculina",
-  proWomen: "Pro feminina",
   mixed: "Mista",
 } as const;
 export type Category = keyof typeof categories;
-export const categoryKeys = Object.keys(categories) as Category[];
+export const categoryKeys = Object.keys(categories) as [Category, ...Category[]];
 export const levels = { new: "Iniciante", intermediate: "Intermédio", advanced: "Avançado" };
 export const paces = {
   under5: "Menos de 5:00 min/km",
@@ -68,7 +66,7 @@ export const raceDefaults: GiveawaySettings = {
   location: "Rua da Economia 297, Pavilhão F, Vilarinho das Cambas, Vila Nova de Famalicão",
   eventDate: "2027-01-16",
   closing: "",
-  categories: [],
+  categories: [...categoryKeys],
   post: "",
   rules: "",
 };

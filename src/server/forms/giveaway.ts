@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { initialGiveaway } from "./hx365-opening";
 import { excelCsv } from "../../lib/partner-application";
 import {
   categories,
+  categoryKeys,
   levels,
   paces,
   lisbonMinute,
@@ -12,36 +14,37 @@ import {
 import type { FormsDatabase } from "./service";
 
 const choices = z
-  .array(z.enum(["men", "women", "proMen", "proWomen", "mixed"]))
+  .array(z.enum(categoryKeys))
   .min(1)
-  .max(5)
+  .max(categoryKeys.length)
   .refine((items) => new Set(items).size === items.length);
 const revision = z.number().int().nonnegative();
+const campaignSettings = z.object({
+  location: z.string().trim().min(2).max(150),
+  eventDate: z.string().date(),
+  closing: z
+    .string()
+    .regex(/^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d$/)
+    .refine((v) => z.string().date().safeParse(v.slice(0, 10)).success),
+  categories: choices,
+  post: z
+    .string()
+    .trim()
+    .max(512)
+    .regex(
+      /^https:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/[\w-]+\/?(?:\?[^\s]*)?$/i,
+    )
+    .transform((url) => url.split("?")[0]!)
+    .or(z.literal("")),
+  rules: z.string().trim().min(80).max(16000),
+});
 export const giveawayAction = z.discriminatedUnion("action", [
   z.object({ action: z.literal("giveaway-close"), revision }),
   z.object({
     action: z.literal("giveaway-open"),
     revision,
     confirmed: z.literal(true),
-    settings: z.object({
-      location: z.string().trim().min(2).max(150),
-      eventDate: z.string().date(),
-      closing: z
-        .string()
-        .regex(/^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d$/)
-        .refine((v) => z.string().date().safeParse(v.slice(0, 10)).success),
-      categories: choices,
-      post: z
-        .string()
-        .trim()
-        .max(512)
-        .regex(
-          /^https:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/[\w-]+\/?(?:\?[^\s]*)?$/i,
-        )
-        .transform((url) => url.split("?")[0]!)
-        .or(z.literal("")),
-      rules: z.string().trim().min(80).max(16000),
-    }),
+    settings: campaignSettings,
   }),
 ]);
 
@@ -88,10 +91,38 @@ async function ensureTables(db: FormsDatabase) {
 
 export async function giveawayStatus(db: FormsDatabase): Promise<Giveaway> {
   await ensureTables(db);
-  const row = await db
-    .prepare("SELECT revision,enabled,settings FROM hx365_settings ORDER BY revision DESC LIMIT 1")
-    .first<{ revision: number; enabled: number; settings: string }>();
-  if (!row) return { state: "pending", revision: 0, settings: null };
+  type SettingsRow = { revision: number; enabled: number; settings: string };
+  const latest = () =>
+    db
+      .prepare(
+        "SELECT revision,enabled,settings FROM hx365_settings ORDER BY revision DESC LIMIT 1",
+      )
+      .first<SettingsRow>();
+  let row = await latest();
+  if (!row) {
+    // Bootstrap the published campaign only once. An admin close or edit always wins,
+    // including across simultaneous requests, fresh workers and redeploys.
+    const now = Date.now();
+    const currentMinute = lisbonMinute(now);
+    if (currentMinute < initialGiveaway.from)
+      return { state: "pending", revision: 0, settings: null };
+    const settings = campaignSettings.parse(initialGiveaway.settings);
+    if (
+      settings.closing.slice(0, 10) > settings.eventDate ||
+      initialGiveaway.from >= settings.closing
+    )
+      throw new Error("invalid_campaign_window");
+    const insert = await db
+      .prepare(
+        `INSERT INTO hx365_settings(revision,enabled,settings,changed_at)
+      SELECT 1, 1, ?, ? WHERE NOT EXISTS (SELECT 1 FROM hx365_settings)
+      ON CONFLICT(revision) DO NOTHING RETURNING revision,enabled,settings`,
+      )
+      .bind(JSON.stringify(settings), now)
+      .first<SettingsRow>();
+    row = insert ?? (await latest());
+    if (!row) throw new Error("campaign_unavailable");
+  }
   const settings = JSON.parse(row.settings) as GiveawaySettings;
   const open = row.enabled && settings.closing > lisbonMinute(Date.now());
   return { state: open ? "open" : "closed", revision: row.revision, settings };
