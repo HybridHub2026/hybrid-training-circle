@@ -134,7 +134,7 @@ function RootComponent() {
         <Outlet />
       </main>
       {!privatePage && <Footer />}
-      {!privatePage && <FloatingContact key={pathname} />}
+      {!privatePage && !pathname.endsWith("/giveaway") && <FloatingContact key={pathname} />}
     </QueryClientProvider>
   );
 }

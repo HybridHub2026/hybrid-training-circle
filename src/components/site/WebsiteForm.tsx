@@ -55,6 +55,7 @@ export function useWebsiteForm() {
         signal: AbortSignal.timeout(25000),
         body: JSON.stringify({ ...payload, id: requestId.current, token }),
       });
+      if (response.status === 409 && payload["kind"] === "giveaway") throw new Error("giveaway_changed");
       if (!response.ok) throw new Error("submission_failed");
       const result = await response.json() as { accepted?: boolean };
       if (result.accepted !== true) throw new Error("submission_failed");

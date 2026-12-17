@@ -1,3 +1,4 @@
+import { giveawayFields, registerGiveaway } from "./giveaway";
 import { z } from "zod";
 import { partnerSchema, partnerSubjects, partnerMessage, partnerConsent, isPartner } from "./partners";
 import { consentText, makeEmail, type RecipientKind, type Submission } from "./emails";
@@ -27,7 +28,8 @@ export interface FormsEnvironment {
 
 const schema = z.object({
   id: z.string().uuid(),
-  kind: z.enum(["launch", "contact", "partner"]),
+  kind: z.enum(["launch", "contact", "partner", "giveaway"]),
+  giveaway: giveawayFields.optional(),
   partner: partnerSchema.optional(),
   campaign: z.boolean().optional(),
   idioma: z.enum(["pt", "es", "en"]),
@@ -41,6 +43,9 @@ const schema = z.object({
 }).refine(value => value.kind !== "contact" || (value.nome && value.assunto && value.mensagem && !isPartner(value.assunto)))
   .refine(value => value.kind !== "partner" || (value.nome && value.partner))
   .refine(value => value.kind === "partner" || value.partner === undefined)
+  .refine(value => value.kind === "giveaway"
+    ? !!value.giveaway && /^\S+\s+\S+/.test(value.nome) && !/[\r\n\t]/.test(value.nome)
+    : value.giveaway === undefined)
   .refine(value => !value.campaign || value.kind === "launch");
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
@@ -106,6 +111,10 @@ export async function handleForms(request: Request, env: FormsEnvironment, waitU
     if (!verification.ok) return json({ error: "verification_unavailable" }, 503);
     const proof = await verification.json() as { success?: boolean; hostname?: string; action?: string };
     if (!proof.success || !["hybridhub.pt", "www.hybridhub.pt", ...(["localhost", "127.0.0.1"].includes(requestUrl.hostname) ? [requestUrl.hostname] : [])].includes(proof.hostname ?? "") || proof.action !== "website-form") return json({ error: "verification_failed" }, 403);
+    if (body.kind === "giveaway") {
+      const accepted = await registerGiveaway(db, body, body.giveaway!);
+      return accepted ? json({ accepted: true }, 202) : json({ error: "giveaway_changed" }, 409);
+    }
     if (body.kind === "launch") {
       const signedUp = await db.prepare("SELECT id FROM form_submissions WHERE kind='launch' AND email=?").bind(body.email).first();
       if (signedUp && !body.campaign) return json({ accepted: true }, 202);

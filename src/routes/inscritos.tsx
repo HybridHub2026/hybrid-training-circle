@@ -1,3 +1,4 @@
+import { GiveawayManager } from "@/components/site/GiveawayManager";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { Download, LogOut, LockKeyhole, Search, Users } from "lucide-react";
@@ -112,7 +113,7 @@ function SubscribersPage() {
   const filters = new URLSearchParams({ q: query, language, group, tests: tests ? "1" : "0" });
   const filterString = filters.toString();
   useEffect(() => {
-    if (!authenticated || group === "profiles" || group === "campaign") return;
+    if (!authenticated || group === "profiles" || group === "campaign" || group === "giveaway") return;
     const controller = new AbortController();
     setLoading(true);
     setError("");
@@ -318,6 +319,7 @@ function SubscribersPage() {
                   ["partners", "Coaches e comunidades"],
                   ["profiles", "Gerir perfis públicos"],
                   ["campaign", "Oferta bucket hat"],
+                  ["giveaway", "Giveaway HX365"],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -347,6 +349,8 @@ function SubscribersPage() {
                 onLogout={logout}
                 initialProfileId={initialProfileId}
               />
+            ) : group === "giveaway" ? (
+              <GiveawayManager onUnauthorized={clearAccess} onLogout={logout} />
             ) : group === "campaign" ? (
               <CampaignManager onUnauthorized={clearAccess} onLogout={logout} />
             ) : (

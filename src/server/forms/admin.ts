@@ -1,3 +1,4 @@
+import { changeGiveaway, giveawayAction, giveawayList } from "./giveaway";
 import { z } from "zod";
 import { partnerSubjects } from "./partners";
 import { formsConfigured, readLimitedJson, type FormsEnvironment } from "./service";
@@ -106,6 +107,14 @@ export async function handleAdmin(request: Request, env: FormsEnvironment): Prom
           url.searchParams.get("id") ?? "",
           url.searchParams.get("download") === "1",
         );
+      if (action === "giveaway" || action === "giveaway-export") {
+        const data = await giveawayList(db, action === "giveaway-export");
+        if (typeof data !== "string") return json(data);
+        return new Response(data, { headers: {
+          ...headers, "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": 'attachment; filename="hybrid-hub-hx365.csv"',
+        }});
+      }
       if (action === "campaign") return campaignAdmin(db);
       if (action === "profiles") return json({ profiles: await listManagedProfiles(db) });
       if (!["list", "export"].includes(action)) return json({ error: "invalid_action" }, 400);
@@ -234,6 +243,7 @@ export async function handleAdmin(request: Request, env: FormsEnvironment): Prom
       | z.infer<typeof bodySchema>
       | z.infer<typeof profileActionSchema>
       | z.infer<typeof translationActionSchema>
+      | z.infer<typeof giveawayAction>
       | z.infer<typeof campaignActionSchema>
       | z.infer<typeof applicationDraftAction>;
     try {
@@ -242,15 +252,21 @@ export async function handleAdmin(request: Request, env: FormsEnvironment): Prom
           bodySchema,
           profileActionSchema,
           translationActionSchema,
+          giveawayAction,
           campaignActionSchema,
           applicationDraftAction,
         ])
         .parse(await readLimitedJson(request, 65536));
     } catch {
       return json(
-        { error: "invalid_request", message: "Confirma os campos e os links HTTPS do perfil." },
+        { error: "invalid_request", message: "Confirma os campos e os links HTTPS." },
         400,
       );
+    }
+    if (body.action === "giveaway-open" || body.action === "giveaway-close") {
+      if (!(await session(request, env))) return json({ error: "unauthorized" }, 401);
+      const result = await changeGiveaway(db, body);
+      return result.error ? json({message:result.error}, 409) : json(result);
     }
     if (body.action === "profile-from-application") {
       if (!(await session(request, env))) return json({ error: "unauthorized" }, 401);

@@ -17,6 +17,7 @@ import { Route as ComunidadeRouteImport } from './routes/comunidade'
 import { Route as ContactosRouteImport } from './routes/contactos'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as GiveawayRouteImport } from './routes/giveaway'
 import { Route as InscritosRouteImport } from './routes/inscritos'
 import { Route as LojaRouteImport } from './routes/loja'
 import { Route as ParceirosDeTreinoRouteImport } from './routes/parceiros-de-treino'
@@ -31,6 +32,7 @@ import { Route as EnComunidadeRouteImport } from './routes/en.comunidade'
 import { Route as EnContactosRouteImport } from './routes/en.contactos'
 import { Route as EnCookiesRouteImport } from './routes/en.cookies'
 import { Route as EnFaqRouteImport } from './routes/en.faq'
+import { Route as EnGiveawayRouteImport } from './routes/en.giveaway'
 import { Route as EnLojaRouteImport } from './routes/en.loja'
 import { Route as EnParceirosDeTreinoRouteImport } from './routes/en.parceiros-de-treino'
 import { Route as EnPrivacidadeRouteImport } from './routes/en.privacidade'
@@ -44,6 +46,7 @@ import { Route as EsComunidadeRouteImport } from './routes/es.comunidade'
 import { Route as EsContactosRouteImport } from './routes/es.contactos'
 import { Route as EsCookiesRouteImport } from './routes/es.cookies'
 import { Route as EsFaqRouteImport } from './routes/es.faq'
+import { Route as EsGiveawayRouteImport } from './routes/es.giveaway'
 import { Route as EsLojaRouteImport } from './routes/es.loja'
 import { Route as EsParceirosDeTreinoRouteImport } from './routes/es.parceiros-de-treino'
 import { Route as EsPrivacidadeRouteImport } from './routes/es.privacidade'
@@ -88,6 +91,11 @@ const CookiesRoute = CookiesRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GiveawayRoute = GiveawayRouteImport.update({
+  id: '/giveaway',
+  path: '/giveaway',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InscritosRoute = InscritosRouteImport.update({
@@ -160,6 +168,11 @@ const EnFaqRoute = EnFaqRouteImport.update({
   path: '/en/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnGiveawayRoute = EnGiveawayRouteImport.update({
+  id: '/en/giveaway',
+  path: '/en/giveaway',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnLojaRoute = EnLojaRouteImport.update({
   id: '/en/loja',
   path: '/en/loja',
@@ -225,6 +238,11 @@ const EsFaqRoute = EsFaqRouteImport.update({
   path: '/es/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EsGiveawayRoute = EsGiveawayRouteImport.update({
+  id: '/es/giveaway',
+  path: '/es/giveaway',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EsLojaRoute = EsLojaRouteImport.update({
   id: '/es/loja',
   path: '/es/loja',
@@ -260,6 +278,7 @@ export interface FileRoutesByFullPath {
   '/contactos': typeof ContactosRoute
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
+  '/giveaway': typeof GiveawayRoute
   '/inscritos': typeof InscritosRoute
   '/loja': typeof LojaRoute
   '/parceiros-de-treino': typeof ParceirosDeTreinoRoute
@@ -273,6 +292,7 @@ export interface FileRoutesByFullPath {
   '/en/contactos': typeof EnContactosRoute
   '/en/cookies': typeof EnCookiesRoute
   '/en/faq': typeof EnFaqRoute
+  '/en/giveaway': typeof EnGiveawayRoute
   '/en/loja': typeof EnLojaRoute
   '/en/parceiros-de-treino': typeof EnParceirosDeTreinoRoute
   '/en/privacidade': typeof EnPrivacidadeRoute
@@ -285,6 +305,7 @@ export interface FileRoutesByFullPath {
   '/es/contactos': typeof EsContactosRoute
   '/es/cookies': typeof EsCookiesRoute
   '/es/faq': typeof EsFaqRoute
+  '/es/giveaway': typeof EsGiveawayRoute
   '/es/loja': typeof EsLojaRoute
   '/es/parceiros-de-treino': typeof EsParceirosDeTreinoRoute
   '/es/privacidade': typeof EsPrivacidadeRoute
@@ -302,6 +323,7 @@ export interface FileRoutesByTo {
   '/contactos': typeof ContactosRoute
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
+  '/giveaway': typeof GiveawayRoute
   '/inscritos': typeof InscritosRoute
   '/loja': typeof LojaRoute
   '/parceiros-de-treino': typeof ParceirosDeTreinoRoute
@@ -315,6 +337,7 @@ export interface FileRoutesByTo {
   '/en/contactos': typeof EnContactosRoute
   '/en/cookies': typeof EnCookiesRoute
   '/en/faq': typeof EnFaqRoute
+  '/en/giveaway': typeof EnGiveawayRoute
   '/en/loja': typeof EnLojaRoute
   '/en/parceiros-de-treino': typeof EnParceirosDeTreinoRoute
   '/en/privacidade': typeof EnPrivacidadeRoute
@@ -327,6 +350,7 @@ export interface FileRoutesByTo {
   '/es/contactos': typeof EsContactosRoute
   '/es/cookies': typeof EsCookiesRoute
   '/es/faq': typeof EsFaqRoute
+  '/es/giveaway': typeof EsGiveawayRoute
   '/es/loja': typeof EsLojaRoute
   '/es/parceiros-de-treino': typeof EsParceirosDeTreinoRoute
   '/es/privacidade': typeof EsPrivacidadeRoute
@@ -345,6 +369,7 @@ export interface FileRoutesById {
   '/contactos': typeof ContactosRoute
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
+  '/giveaway': typeof GiveawayRoute
   '/inscritos': typeof InscritosRoute
   '/loja': typeof LojaRoute
   '/parceiros-de-treino': typeof ParceirosDeTreinoRoute
@@ -358,6 +383,7 @@ export interface FileRoutesById {
   '/en/contactos': typeof EnContactosRoute
   '/en/cookies': typeof EnCookiesRoute
   '/en/faq': typeof EnFaqRoute
+  '/en/giveaway': typeof EnGiveawayRoute
   '/en/loja': typeof EnLojaRoute
   '/en/parceiros-de-treino': typeof EnParceirosDeTreinoRoute
   '/en/privacidade': typeof EnPrivacidadeRoute
@@ -370,6 +396,7 @@ export interface FileRoutesById {
   '/es/contactos': typeof EsContactosRoute
   '/es/cookies': typeof EsCookiesRoute
   '/es/faq': typeof EsFaqRoute
+  '/es/giveaway': typeof EsGiveawayRoute
   '/es/loja': typeof EsLojaRoute
   '/es/parceiros-de-treino': typeof EsParceirosDeTreinoRoute
   '/es/privacidade': typeof EsPrivacidadeRoute
@@ -389,6 +416,7 @@ export interface FileRouteTypes {
     | '/contactos'
     | '/cookies'
     | '/faq'
+    | '/giveaway'
     | '/inscritos'
     | '/loja'
     | '/parceiros-de-treino'
@@ -402,6 +430,7 @@ export interface FileRouteTypes {
     | '/en/contactos'
     | '/en/cookies'
     | '/en/faq'
+    | '/en/giveaway'
     | '/en/loja'
     | '/en/parceiros-de-treino'
     | '/en/privacidade'
@@ -414,6 +443,7 @@ export interface FileRouteTypes {
     | '/es/contactos'
     | '/es/cookies'
     | '/es/faq'
+    | '/es/giveaway'
     | '/es/loja'
     | '/es/parceiros-de-treino'
     | '/es/privacidade'
@@ -431,6 +461,7 @@ export interface FileRouteTypes {
     | '/contactos'
     | '/cookies'
     | '/faq'
+    | '/giveaway'
     | '/inscritos'
     | '/loja'
     | '/parceiros-de-treino'
@@ -444,6 +475,7 @@ export interface FileRouteTypes {
     | '/en/contactos'
     | '/en/cookies'
     | '/en/faq'
+    | '/en/giveaway'
     | '/en/loja'
     | '/en/parceiros-de-treino'
     | '/en/privacidade'
@@ -456,6 +488,7 @@ export interface FileRouteTypes {
     | '/es/contactos'
     | '/es/cookies'
     | '/es/faq'
+    | '/es/giveaway'
     | '/es/loja'
     | '/es/parceiros-de-treino'
     | '/es/privacidade'
@@ -473,6 +506,7 @@ export interface FileRouteTypes {
     | '/contactos'
     | '/cookies'
     | '/faq'
+    | '/giveaway'
     | '/inscritos'
     | '/loja'
     | '/parceiros-de-treino'
@@ -486,6 +520,7 @@ export interface FileRouteTypes {
     | '/en/contactos'
     | '/en/cookies'
     | '/en/faq'
+    | '/en/giveaway'
     | '/en/loja'
     | '/en/parceiros-de-treino'
     | '/en/privacidade'
@@ -498,6 +533,7 @@ export interface FileRouteTypes {
     | '/es/contactos'
     | '/es/cookies'
     | '/es/faq'
+    | '/es/giveaway'
     | '/es/loja'
     | '/es/parceiros-de-treino'
     | '/es/privacidade'
@@ -516,6 +552,7 @@ export interface RootRouteChildren {
   ContactosRoute: typeof ContactosRoute
   CookiesRoute: typeof CookiesRoute
   FaqRoute: typeof FaqRoute
+  GiveawayRoute: typeof GiveawayRoute
   InscritosRoute: typeof InscritosRoute
   LojaRoute: typeof LojaRoute
   ParceirosDeTreinoRoute: typeof ParceirosDeTreinoRoute
@@ -529,6 +566,7 @@ export interface RootRouteChildren {
   EnContactosRoute: typeof EnContactosRoute
   EnCookiesRoute: typeof EnCookiesRoute
   EnFaqRoute: typeof EnFaqRoute
+  EnGiveawayRoute: typeof EnGiveawayRoute
   EnLojaRoute: typeof EnLojaRoute
   EnParceirosDeTreinoRoute: typeof EnParceirosDeTreinoRoute
   EnPrivacidadeRoute: typeof EnPrivacidadeRoute
@@ -541,6 +579,7 @@ export interface RootRouteChildren {
   EsContactosRoute: typeof EsContactosRoute
   EsCookiesRoute: typeof EsCookiesRoute
   EsFaqRoute: typeof EsFaqRoute
+  EsGiveawayRoute: typeof EsGiveawayRoute
   EsLojaRoute: typeof EsLojaRoute
   EsParceirosDeTreinoRoute: typeof EsParceirosDeTreinoRoute
   EsPrivacidadeRoute: typeof EsPrivacidadeRoute
@@ -606,6 +645,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/giveaway': {
+      id: '/giveaway'
+      path: '/giveaway'
+      fullPath: '/giveaway'
+      preLoaderRoute: typeof GiveawayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/inscritos': {
@@ -706,6 +752,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnFaqRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/giveaway': {
+      id: '/en/giveaway'
+      path: '/en/giveaway'
+      fullPath: '/en/giveaway'
+      preLoaderRoute: typeof EnGiveawayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/loja': {
       id: '/en/loja'
       path: '/en/loja'
@@ -797,6 +850,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EsFaqRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/es/giveaway': {
+      id: '/es/giveaway'
+      path: '/es/giveaway'
+      fullPath: '/es/giveaway'
+      preLoaderRoute: typeof EsGiveawayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/es/loja': {
       id: '/es/loja'
       path: '/es/loja'
@@ -844,6 +904,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactosRoute: ContactosRoute,
   CookiesRoute: CookiesRoute,
   FaqRoute: FaqRoute,
+  GiveawayRoute: GiveawayRoute,
   InscritosRoute: InscritosRoute,
   LojaRoute: LojaRoute,
   ParceirosDeTreinoRoute: ParceirosDeTreinoRoute,
@@ -857,6 +918,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnContactosRoute: EnContactosRoute,
   EnCookiesRoute: EnCookiesRoute,
   EnFaqRoute: EnFaqRoute,
+  EnGiveawayRoute: EnGiveawayRoute,
   EnLojaRoute: EnLojaRoute,
   EnParceirosDeTreinoRoute: EnParceirosDeTreinoRoute,
   EnPrivacidadeRoute: EnPrivacidadeRoute,
@@ -869,6 +931,7 @@ const rootRouteChildren: RootRouteChildren = {
   EsContactosRoute: EsContactosRoute,
   EsCookiesRoute: EsCookiesRoute,
   EsFaqRoute: EsFaqRoute,
+  EsGiveawayRoute: EsGiveawayRoute,
   EsLojaRoute: EsLojaRoute,
   EsParceirosDeTreinoRoute: EsParceirosDeTreinoRoute,
   EsPrivacidadeRoute: EsPrivacidadeRoute,

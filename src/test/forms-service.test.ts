@@ -230,3 +230,136 @@ describe("website forms", () => {
     logger.mockRestore();
   });
 });
+
+describe("HX365 giveaway", () => {
+  const admin = "https://hybridhub.pt/api/admin";
+  const cookie = "__Host-hh_admin=" + "a".repeat(64);
+  const adminPost = (body: unknown, authenticated = true) =>
+    handleAdmin(
+      new Request(admin, {
+        method: "POST",
+        headers: {
+          Origin: "https://hybridhub.pt",
+          "Content-Type": "application/json",
+          ...(authenticated ? { cookie } : {}),
+        },
+        body: JSON.stringify(body),
+      }),
+      env,
+    );
+  const settings = {
+    location: "Vila Nova de Famalicão",
+    eventDate: "2027-01-16",
+    closing: "2026-12-29T20:00",
+    categories: ["men", "mixed"],
+    post: "https://www.instagram.com/p/example/?ref=tracking",
+    rules: "Apenas para testes de integração. ".repeat(4),
+  };
+  const open = { action: "giveaway-open", revision: 0, confirmed: true, settings };
+  const answers = {
+    revision: 1,
+    instagram: "@Atleta_1",
+    age: 28,
+    categories: ["mixed"],
+    previous: false,
+    level: "new",
+    pace: "unknown",
+    available: true,
+    stranger: true,
+    rules: true,
+  };
+  const entry = (extra: Record<string, unknown> = {}) =>
+    payload({ kind: "giveaway", idioma: "pt", nome: "Ana Teste", giveaway: answers, ...extra });
+  const send = async (data: unknown) => (await handleForms(request(data), env)).status;
+  beforeEach(() => {
+    sqlite.exec(readFileSync("migrations/0002_subscribers_admin.sql", "utf8"));
+    sqlite
+      .prepare("INSERT INTO admin_sessions(token_hash,expires_at) VALUES(?,?)")
+      .run(createHash("sha256").update("a".repeat(64)).digest("hex"), Date.now() + 3600000);
+  });
+
+  it("does not start without valid dates, rules, owner approval and authentication", async () => {
+    expect(await send(entry())).toBe(409);
+    expect((await adminPost(open, false)).status).toBe(401);
+    expect((await adminPost({ ...open, confirmed: false })).status).toBe(400);
+    for (const bad of [
+      { post: "https://invalid.invalid/p/fake/" },
+      { categories: [] },
+      { rules: "" },
+      { eventDate: "2027-02-31" },
+    ]) {
+      expect((await adminPost({ ...open, settings: { ...settings, ...bad } })).status).toBe(400);
+    }
+    expect(
+      (await adminPost({ ...open, settings: { ...settings, closing: "2027-01-22T22:00" } })).status,
+    ).toBe(409);
+    expect((await adminPost(open)).status).toBe(200);
+    expect((await adminPost(open)).status).toBe(409);
+    expect(await send(entry())).toBe(202);
+    expect((await adminPost({ action: "giveaway-close", revision: 1 })).status).toBe(200);
+    expect(await send(entry())).toBe(409);
+    expect((await adminPost({ ...open, revision: 2 })).status).toBe(200);
+    expect(await send(entry())).toBe(409);
+    vi.setSystemTime(new Date("2026-12-29T20:00:00Z"));
+    expect(await send(entry({ giveaway: { ...answers, revision: 3 } }))).toBe(409);
+  });
+  it("enforces categories, availability, consent and Turnstile before saving", async () => {
+    expect((await adminPost(open)).ok).toBe(true);
+    for (const bad of [
+      { age: 17 },
+      { available: false },
+      { stranger: false },
+      { rules: false },
+      { categories: [] },
+      { categories: ["mixed", "mixed"] },
+      { instagram: "@.@xyz" },
+      { level: "pro" },
+    ]) {
+      expect(await send(entry({ giveaway: { ...answers, ...bad } }))).toBe(400);
+    }
+    expect(await send(entry({ consent: false }))).toBe(400);
+    expect(await send(entry({ campaign: true }))).toBe(400);
+    expect(await send(entry({ giveaway: { ...answers, categories: ["women"] } }))).toBe(409);
+    fetchMock.mockResolvedValueOnce(Response.json({ success: false }));
+    expect(await send(entry())).toBe(403);
+    expect(sqlite.prepare("SELECT count(*) n FROM hx365_entries").get()?.["n"]).toBe(0);
+  });
+  it("separates entries, deduplicates email and handle, and restricts list and spreadsheet access", async () => {
+    expect((await adminPost(open)).ok).toBe(true);
+    const first = entry({ nome: "=Formula Test" });
+    for (const data of [
+      first,
+      first,
+      entry({ email: "ATHLETE@example.com", giveaway: { ...answers, instagram: "another" } }),
+      entry({ email: "other@example.com", giveaway: { ...answers, instagram: "atleta_1" } }),
+      entry({ email: "other@example.com", giveaway: { ...answers, instagram: "another" } }),
+    ]) {
+      expect(await send(data)).toBe(202);
+    }
+    expect(sqlite.prepare("SELECT COUNT(*) n FROM form_submissions").get()?.["n"]).toBe(0);
+    expect(mailCalls()).toHaveLength(0);
+    for (const action of ["giveaway", "giveaway-export"]) {
+      const url = admin + "?action=" + action;
+      expect((await handleAdmin(new Request(url), env)).status).toBe(401);
+      const response = await handleAdmin(new Request(url, { headers: { cookie } }), env);
+      expect(response.headers.get("cache-control")).toContain("no-store");
+      if (action === "giveaway") {
+        const data = await response.json();
+        expect(data.total).toBe(2);
+        expect(data.entries[1]).toMatchObject({
+          number: 1,
+          instagram: "atleta_1",
+          categories: ["mixed"],
+          previous: false,
+          revision: 1,
+        });
+        expect(data.settings.post).toBe("https://www.instagram.com/p/example/");
+      } else {
+        const csv = await response.text();
+        expect(csv).toContain("'=Formula Test");
+        expect(csv).toContain("Mista");
+        expect(csv.split("\r\n")).toHaveLength(3);
+      }
+    }
+  });
+});
