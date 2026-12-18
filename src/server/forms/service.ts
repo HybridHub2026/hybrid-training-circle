@@ -1,4 +1,4 @@
-import { giveawayFields, registerGiveaway } from "./giveaway";
+import { ensureGiveawayTables, giveawayFields, registerGiveaway } from "./giveaway";
 import { z } from "zod";
 import { partnerSchema, partnerSubjects, partnerMessage, partnerConsent, isPartner } from "./partners";
 import { consentText, makeEmail, type RecipientKind, type Submission } from "./emails";
@@ -113,6 +113,12 @@ export async function handleForms(request: Request, env: FormsEnvironment, waitU
     if (!proof.success || !["hybridhub.pt", "www.hybridhub.pt", ...(["localhost", "127.0.0.1"].includes(requestUrl.hostname) ? [requestUrl.hostname] : [])].includes(proof.hostname ?? "") || proof.action !== "website-form") return json({ error: "verification_failed" }, 403);
     if (body.kind === "giveaway") {
       const accepted = await registerGiveaway(db, body, body.giveaway!);
+      if (accepted) {
+        const delivery = deliverPendingMail(env, 2).catch(() => {
+          console.error("Giveaway notification pending; scheduled retry will follow.");
+        });
+        if (waitUntil) waitUntil(delivery); else await delivery;
+      }
       return accepted ? json({ accepted: true }, 202) : json({ error: "giveaway_changed" }, 409);
     }
     if (body.kind === "launch") {
@@ -149,23 +155,36 @@ export async function deliverPendingMail(env: FormsEnvironment, limit = 10) {
   if (!formsConfigured(env)) return;
   const db = env.FORMS_DB!;
   await queueOpeningMail(db);
+  await ensureGiveawayTables(db);
   for (let index = 0; index < limit; index++) {
     const now = Date.now();
     const day = new Date(now).toISOString().slice(0, 10);
-    const candidate = await db.prepare("SELECT id FROM form_mail_outbox WHERE (state='pending' AND next_attempt_at<=?) OR (state='sending' AND lease_until<=?) ORDER BY CASE recipient WHEN 'user' THEN 0 ELSE 1 END,id LIMIT 1").bind(now, now).first<{ id: string }>();
+    const candidate = await db.prepare(`SELECT id,source FROM (
+      SELECT id,recipient,state,next_attempt_at,lease_until,'form_mail_outbox' AS source FROM form_mail_outbox
+      UNION ALL
+      SELECT id,recipient,state,next_attempt_at,lease_until,'hx365_mail_outbox' AS source FROM hx365_mail_outbox
+    ) WHERE (state='pending' AND next_attempt_at<=?) OR (state='sending' AND lease_until<=?)
+    ORDER BY CASE recipient WHEN 'user' THEN 0 ELSE 1 END,id LIMIT 1`).bind(now, now).first<{ id: string; source: string }>();
     if (!candidate) break;
+    const mailTable = candidate.source === "hx365_mail_outbox" ? "hx365_mail_outbox" : "form_mail_outbox";
     // Reserve quota atomically; retries count conservatively towards the same daily allowance.
     await db.prepare("INSERT INTO form_mail_budget(day,used) VALUES(?,0) ON CONFLICT DO NOTHING").bind(day).run();
     const budget = await db.prepare("UPDATE form_mail_budget SET used=used+1 WHERE day=? AND used<300 RETURNING used").bind(day).first();
     if (!budget) break;
-    const job = await db.prepare("UPDATE form_mail_outbox SET state='sending',lease_until=?,attempts=attempts+1,first_attempt_at=COALESCE(first_attempt_at,?) WHERE id=? AND ((state='pending' AND next_attempt_at<=?) OR (state='sending' AND lease_until<=?)) RETURNING id,submission_id,recipient,attempts,first_attempt_at,last_error").bind(now + 90000, now, candidate.id, now, now).first<MailJob>();
+    const job = await db.prepare(`UPDATE ${mailTable} SET state='sending',lease_until=?,attempts=attempts+1,first_attempt_at=COALESCE(first_attempt_at,?) WHERE id=? AND ((state='pending' AND next_attempt_at<=?) OR (state='sending' AND lease_until<=?)) RETURNING id,submission_id,recipient,attempts,first_attempt_at,last_error`).bind(now + 90000, now, candidate.id, now, now).first<MailJob>();
     if (!job) continue;
     // Never retry an ambiguous transport failure after Brevo's idempotency window.
     if (job.attempts > 8 || (job.last_error === "uncertain" && now - (job.first_attempt_at ?? now) >= 14 * 60000)) {
-      await db.prepare("UPDATE form_mail_outbox SET state='review',lease_until=0 WHERE id=?").bind(job.id).run();
+      await db.prepare(`UPDATE ${mailTable} SET state='review',lease_until=0 WHERE id=?`).bind(job.id).run();
       continue;
     }
-    const submission = await db.prepare("SELECT * FROM form_submissions WHERE id=?").bind(job.submission_id).first<Submission>();
+    const submission = mailTable === "hx365_mail_outbox"
+      ? await db.prepare(`SELECT id,'contact' AS kind,language,email,name,
+          'Nova participação no giveaway HX365' AS subject,
+          'Instagram: @' || instagram || char(10) || 'Consultar participação: https://hybridhub.pt/inscritos' AS message,
+          'Participação no giveaway HX365' AS consent_text,'' AS request_hash,created AS created_at
+          FROM hx365_entries WHERE id=?`).bind(job.submission_id).first<Submission>()
+      : await db.prepare("SELECT * FROM form_submissions WHERE id=?").bind(job.submission_id).first<Submission>();
     if (!submission) continue;
     let failure = "uncertain";
     let review = false;
@@ -175,24 +194,24 @@ export async function deliverPendingMail(env: FormsEnvironment, limit = 10) {
       const response = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json", "api-key": env.BREVO_API_KEY! },
-        body: JSON.stringify({ ...makeEmail(submission, job.recipient, env.BREVO_SENDER_EMAIL!, env.FORMS_ADMIN_EMAIL ?? "hybridhubadmin@gmail.com", offer), headers: { IdempotencyKey: job.id } }),
+        body: JSON.stringify({ ...makeEmail(submission, job.recipient, env.BREVO_SENDER_EMAIL!, env.FORMS_ADMIN_EMAIL ?? "hybridhubadmin@gmail.com", offer), ...(mailTable === "hx365_mail_outbox" ? { subject: "Hybrid Hub — nova participação no giveaway HX365" } : {}), headers: { IdempotencyKey: job.id } }),
         signal: AbortSignal.timeout(10000),
       });
       const result = await response.json().catch(() => ({})) as { messageId?: string; code?: string; message?: string };
       if (response.ok && result.messageId) {
-        await db.prepare("UPDATE form_mail_outbox SET state='sent',message_id=?,lease_until=0,last_error=NULL WHERE id=?").bind(result.messageId, job.id).run();
+        await db.prepare(`UPDATE ${mailTable} SET state='sent',message_id=?,lease_until=0,last_error=NULL WHERE id=?`).bind(result.messageId, job.id).run();
         continue;
       }
       // Brevo returns duplicate_parameter when a previously accepted idempotent request is repeated.
       if (response.status === 400 && result.code === "duplicate_parameter" && /idempotenc/i.test(result.message ?? "")) {
-        await db.prepare("UPDATE form_mail_outbox SET state='sent',lease_until=0,last_error=NULL WHERE id=?").bind(job.id).run();
+        await db.prepare(`UPDATE ${mailTable} SET state='sent',lease_until=0,last_error=NULL WHERE id=?`).bind(job.id).run();
         continue;
       }
       failure = `provider_${response.status}`;
       review = response.status >= 400 && response.status < 500 && ![402, 429].includes(response.status) && result.code !== "not_enough_credits";
       if (response.status === 402 || result.code === "not_enough_credits") delay = 24 * 3600000;
     } catch { /* Keep ambiguous failures within the provider's idempotency window. */ }
-    await db.prepare("UPDATE form_mail_outbox SET state=?,last_error=?,next_attempt_at=?,lease_until=0 WHERE id=?").bind(review ? "review" : "pending", failure, now + delay, job.id).run();
+    await db.prepare(`UPDATE ${mailTable} SET state=?,last_error=?,next_attempt_at=?,lease_until=0 WHERE id=?`).bind(review ? "review" : "pending", failure, now + delay, job.id).run();
   }
   await db.prepare("DELETE FROM form_mail_budget WHERE day<?").bind(new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)).run();
 }

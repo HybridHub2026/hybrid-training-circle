@@ -66,11 +66,16 @@ export const giveawayFields = z.object({
 });
 
 const init = new WeakMap<FormsDatabase, Promise<unknown>>();
-async function ensureTables(db: FormsDatabase) {
+export async function ensureGiveawayTables(db: FormsDatabase) {
   let job = init.get(db);
   if (!job) {
     // Revisions keep the rules accepted at entry time, even if the organiser pauses the form.
     job = db.batch([
+      db.prepare(`CREATE TABLE IF NOT EXISTS hx365_mail_outbox (
+        id TEXT PRIMARY KEY, submission_id TEXT NOT NULL, recipient TEXT NOT NULL DEFAULT 'admin',
+        state TEXT NOT NULL DEFAULT 'pending', attempts INTEGER NOT NULL DEFAULT 0,
+        next_attempt_at INTEGER NOT NULL DEFAULT 0, lease_until INTEGER NOT NULL DEFAULT 0,
+        first_attempt_at INTEGER, message_id TEXT, last_error TEXT)`),
       db.prepare(`CREATE TABLE IF NOT EXISTS hx365_settings (
         revision INTEGER PRIMARY KEY, enabled INTEGER NOT NULL, settings TEXT NOT NULL, changed_at INTEGER NOT NULL)`),
       db.prepare(`CREATE TABLE IF NOT EXISTS hx365_entries (
@@ -90,7 +95,7 @@ async function ensureTables(db: FormsDatabase) {
 }
 
 export async function giveawayStatus(db: FormsDatabase): Promise<Giveaway> {
-  await ensureTables(db);
+  await ensureGiveawayTables(db);
   type SettingsRow = { revision: number; enabled: number; settings: string };
   const latest = () =>
     db
@@ -173,14 +178,15 @@ export async function registerGiveaway(
   const { revision, instagram, ...answers } = entry;
   const now = Date.now();
   // Check the revision again inside the write so closing the form also stops in-flight requests.
-  const active = await db
+  await db.batch([
+    db
     .prepare(
       `INSERT INTO hx365_entries
     (id,email,instagram,name,language,answers,revision,created)
     SELECT ?,?,?,?,?,?,?,? FROM hx365_settings WHERE revision=? AND enabled=1
     AND revision=(SELECT MAX(revision) FROM hx365_settings)
     AND json_extract(settings,'$.closing')>?
-    ON CONFLICT DO NOTHING RETURNING number`,
+    ON CONFLICT DO NOTHING`,
     )
     .bind(
       body.id,
@@ -193,9 +199,11 @@ export async function registerGiveaway(
       now,
       revision,
       lisbonMinute(now),
-    )
-    .first();
-  if (active) return true;
+    ),
+    db.prepare(`INSERT INTO hx365_mail_outbox(id,submission_id)
+      SELECT 'giveaway:' || id,id FROM hx365_entries WHERE id=?
+      ON CONFLICT DO NOTHING`).bind(body.id),
+  ]);
   return !!(await db
     .prepare("SELECT 1 FROM hx365_entries WHERE email=? OR instagram=? OR id=? LIMIT 1")
     .bind(body.email, instagram, body.id)

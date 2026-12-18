@@ -324,6 +324,21 @@ describe("HX365 giveaway", () => {
     expect(await send(entry())).toBe(403);
     expect(sqlite.prepare("SELECT count(*) n FROM hx365_entries").get()?.["n"]).toBe(0);
   });
+  it("keeps the entry and retries an admin notification when email is unavailable", async () => {
+    expect((await adminPost(open)).ok).toBe(true);
+    fetchMock.mockImplementation(async (url: string) => url.includes("siteverify")
+      ? Response.json({ success: true, hostname: "hybridhub.pt", action: "website-form" })
+      : Response.json({}, { status: 503 }));
+    const data = entry();
+    expect(await send(data)).toBe(202);
+    expect(sqlite.prepare("SELECT state FROM hx365_mail_outbox").get()?.state).toBe("pending");
+    expect(await send(data)).toBe(202);
+    expect(sqlite.prepare("SELECT COUNT(*) n FROM hx365_mail_outbox").get()?.n).toBe(1);
+    vi.setSystemTime(Date.now() + 120000);
+    fetchMock.mockResolvedValue(Response.json({ messageId: "giveaway-retry" }, { status: 201 }));
+    await deliverPendingMail(env);
+    expect(sqlite.prepare("SELECT state FROM hx365_mail_outbox").get()?.state).toBe("sent");
+  });
   it("separates entries, deduplicates email and handle, and restricts list and spreadsheet access", async () => {
     expect((await adminPost(open)).ok).toBe(true);
     const first = entry({ nome: "=Formula Test" });
@@ -337,7 +352,13 @@ describe("HX365 giveaway", () => {
       expect(await send(data)).toBe(202);
     }
     expect(sqlite.prepare("SELECT COUNT(*) n FROM form_submissions").get()?.["n"]).toBe(0);
-    expect(mailCalls()).toHaveLength(0);
+    expect(mailCalls()).toHaveLength(2);
+    for (const call of mailCalls()) {
+      const message = JSON.parse((call[1] as RequestInit).body as string);
+      expect(message.to).toEqual([{ email: "hybridhubadmin@gmail.com" }]);
+      expect(message.subject).toContain("giveaway HX365");
+      expect(message.textContent).toContain("https://hybridhub.pt/inscritos");
+    }
     for (const action of ["giveaway", "giveaway-export"]) {
       const url = admin + "?action=" + action;
       expect((await handleAdmin(new Request(url), env)).status).toBe(401);
