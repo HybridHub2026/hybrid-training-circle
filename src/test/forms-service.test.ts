@@ -323,21 +323,48 @@ describe("HX365 giveaway", () => {
     fetchMock.mockResolvedValueOnce(Response.json({ success: false }));
     expect(await send(entry())).toBe(403);
     expect(sqlite.prepare("SELECT count(*) n FROM hx365_entries").get()?.["n"]).toBe(0);
+    expect(mailCalls()).toHaveLength(0);
   });
-  it("keeps the entry and retries an admin notification when email is unavailable", async () => {
+  it.each([
+    ["pt", "Olá Ana,", "Obrigado por participares", "Boa sorte e bons treinos!"],
+    ["es", "Hola Ana,", "Gracias por participar", "Mucha suerte"],
+    ["en", "Hi Ana,", "Thanks for entering", "Good luck"],
+  ])("thanks the entrant in %s without exposing the private notification", async (idioma, greeting, thanks, luck) => {
     expect((await adminPost(open)).ok).toBe(true);
-    fetchMock.mockImplementation(async (url: string) => url.includes("siteverify")
-      ? Response.json({ success: true, hostname: "hybridhub.pt", action: "website-form" })
-      : Response.json({}, { status: 503 }));
+    expect(await send(entry({ idioma }))).toBe(202);
+    const messages = mailCalls().map(call => JSON.parse((call[1] as RequestInit).body as string));
+    const message = messages.find(item => item.to[0].email === "athlete@example.com");
+    expect(message.to).toEqual([{ email: "athlete@example.com" }]);
+    expect(message.replyTo.email).toBe("hybridhubadmin@gmail.com");
+    expect(message.subject).toContain("HX365");
+    for (const body of [message.textContent, message.htmlContent]) {
+      expect(body).toContain(greeting);
+      expect(body).toContain(thanks);
+      expect(body).toContain(luck);
+      expect(body).not.toContain("/inscritos");
+      expect(body).not.toContain("@atleta_1");
+    }
+    expect(new Set(messages.map(item => item.headers.IdempotencyKey)).size).toBe(2);
+  });
+  it.each(["user", "admin"])("only retries the failed %s notification", async recipient => {
+    expect((await adminPost(open)).ok).toBe(true);
+    fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
+      if (url.includes("siteverify")) return Response.json({ success: true, hostname: "hybridhub.pt", action: "website-form" });
+      return JSON.parse(init.body as string).tags.includes(recipient)
+        ? Response.json({}, { status: 503 })
+        : Response.json({ messageId: randomUUID() }, { status: 201 });
+    });
     const data = entry();
     expect(await send(data)).toBe(202);
-    expect(sqlite.prepare("SELECT state FROM hx365_mail_outbox").get()?.state).toBe("pending");
+    expect(sqlite.prepare("SELECT state FROM hx365_mail_outbox WHERE recipient=?").get(recipient)?.state).toBe("pending");
     expect(await send(data)).toBe(202);
-    expect(sqlite.prepare("SELECT COUNT(*) n FROM hx365_mail_outbox").get()?.n).toBe(1);
+    expect(mailCalls()).toHaveLength(2);
     vi.setSystemTime(Date.now() + 120000);
     fetchMock.mockResolvedValue(Response.json({ messageId: "giveaway-retry" }, { status: 201 }));
     await deliverPendingMail(env);
-    expect(sqlite.prepare("SELECT state FROM hx365_mail_outbox").get()?.state).toBe("sent");
+    expect(mailCalls()).toHaveLength(3);
+    expect(JSON.parse((mailCalls()[2][1] as RequestInit).body as string).tags).toContain(recipient);
+    expect(sqlite.prepare("SELECT COUNT(*) n FROM hx365_mail_outbox WHERE state='sent'").get()?.n).toBe(2);
   });
   it("separates entries, deduplicates email and handle, and restricts list and spreadsheet access", async () => {
     expect((await adminPost(open)).ok).toBe(true);
@@ -352,9 +379,11 @@ describe("HX365 giveaway", () => {
       expect(await send(data)).toBe(202);
     }
     expect(sqlite.prepare("SELECT COUNT(*) n FROM form_submissions").get()?.["n"]).toBe(0);
-    expect(mailCalls()).toHaveLength(2);
-    for (const call of mailCalls()) {
-      const message = JSON.parse((call[1] as RequestInit).body as string);
+    const messages = mailCalls().map(call => JSON.parse((call[1] as RequestInit).body as string));
+    expect(messages.map(item => item.to[0].email).sort()).toEqual([
+      "athlete@example.com", "hybridhubadmin@gmail.com", "hybridhubadmin@gmail.com", "other@example.com",
+    ]);
+    for (const message of messages.filter(item => item.tags.includes("admin"))) {
       expect(message.to).toEqual([{ email: "hybridhubadmin@gmail.com" }]);
       expect(message.subject).toContain("giveaway HX365");
       expect(message.textContent).toContain("https://hybridhub.pt/inscritos");

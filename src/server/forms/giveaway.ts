@@ -200,9 +200,15 @@ export async function registerGiveaway(
       revision,
       lisbonMinute(now),
     ),
-    db.prepare(`INSERT INTO hx365_mail_outbox(id,submission_id)
-      SELECT 'giveaway:' || id,id FROM hx365_entries WHERE id=?
-      ON CONFLICT DO NOTHING`).bind(body.id),
+    // Keep the original admin key and only enqueue mail for this new entry.
+    ...(["user", "admin"] as const).map(recipient =>
+      db.prepare(`INSERT INTO hx365_mail_outbox(id,submission_id,recipient)
+        SELECT ?,id,? FROM hx365_entries WHERE id=? AND created=?
+        ON CONFLICT DO NOTHING`).bind(
+          recipient === "admin" ? `giveaway:${body.id}` : `giveaway:user:${body.id}`,
+          recipient, body.id, now,
+        ),
+    ),
   ]);
   return !!(await db
     .prepare("SELECT 1 FROM hx365_entries WHERE email=? OR instagram=? OR id=? LIMIT 1")

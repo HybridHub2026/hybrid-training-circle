@@ -179,7 +179,7 @@ export async function deliverPendingMail(env: FormsEnvironment, limit = 10) {
       continue;
     }
     const submission = mailTable === "hx365_mail_outbox"
-      ? await db.prepare(`SELECT id,'contact' AS kind,language,email,name,
+      ? await db.prepare(`SELECT id,'giveaway' AS kind,language,email,name,
           'Nova participação no giveaway HX365' AS subject,
           'Instagram: @' || instagram || char(10) || 'Consultar participação: https://hybridhub.pt/inscritos' AS message,
           'Participação no giveaway HX365' AS consent_text,'' AS request_hash,created AS created_at
@@ -194,7 +194,7 @@ export async function deliverPendingMail(env: FormsEnvironment, limit = 10) {
       const response = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json", "api-key": env.BREVO_API_KEY! },
-        body: JSON.stringify({ ...makeEmail(submission, job.recipient, env.BREVO_SENDER_EMAIL!, env.FORMS_ADMIN_EMAIL ?? "hybridhubadmin@gmail.com", offer), ...(mailTable === "hx365_mail_outbox" ? { subject: "Hybrid Hub — nova participação no giveaway HX365" } : {}), headers: { IdempotencyKey: job.id } }),
+        body: JSON.stringify({ ...makeEmail(submission, job.recipient, env.BREVO_SENDER_EMAIL!, env.FORMS_ADMIN_EMAIL ?? "hybridhubadmin@gmail.com", offer), headers: { IdempotencyKey: job.id } }),
         signal: AbortSignal.timeout(10000),
       });
       const result = await response.json().catch(() => ({})) as { messageId?: string; code?: string; message?: string };

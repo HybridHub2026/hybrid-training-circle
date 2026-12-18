@@ -7,7 +7,7 @@ export type RecipientKind = "user" | "admin";
 
 export interface Submission {
   id: string;
-  kind: FormKind;
+  kind: FormKind | "giveaway";
   language: FormLanguage;
   email: string;
   name: string;
@@ -21,6 +21,13 @@ export interface Submission {
 const copy = {
   pt: {
     hello: "Olá",
+    giveawaySubject: "Hybrid Hub × HX365 — recebemos a tua participação!",
+    giveaway: [
+      "Obrigado por participares no giveaway da Hybrid Hub com a HX365!",
+      "Já recebemos o teu formulário. Quem sabe se a pessoa que vai cruzar a meta contigo é alguém que ainda não conheces?",
+      "Se o teu nome sair no sorteio, vamos contactar-te por email para confirmar a tua disponibilidade e a categoria da dupla.",
+      "Boa sorte e bons treinos!",
+    ],
     launchSubject: "Hybrid Hub — inscrição confirmada",
     launch: "Recebemos a tua inscrição para o aviso de lançamento da app Hybrid Hub. Obrigado por fazeres parte deste início! Vamos enviar-te um email quando a app estiver disponível.",
     contactSubject: "Hybrid Hub — recebemos a tua mensagem",
@@ -33,6 +40,13 @@ const copy = {
   },
   es: {
     hello: "Hola",
+    giveawaySubject: "Hybrid Hub × HX365 — ¡hemos recibido tu participación!",
+    giveaway: [
+      "¡Gracias por participar en el sorteo de Hybrid Hub y HX365!",
+      "Ya hemos recibido tu formulario. ¿Te imaginas cruzar la meta con alguien a quien todavía no conoces?",
+      "Si sale tu nombre en el sorteo, te escribiremos por correo electrónico para confirmar tu disponibilidad y la categoría de tu pareja de competición.",
+      "¡Mucha suerte y que disfrutes de los entrenamientos!",
+    ],
     launchSubject: "Hybrid Hub — inscripción confirmada",
     launch: "Hemos recibido tu inscripción para el aviso de lanzamiento de la app Hybrid Hub. ¡Gracias por acompañarnos desde el principio! Te enviaremos un correo electrónico cuando la app esté disponible.",
     contactSubject: "Hybrid Hub — hemos recibido tu mensaje",
@@ -45,6 +59,13 @@ const copy = {
   },
   en: {
     hello: "Hi",
+    giveawaySubject: "Hybrid Hub × HX365 — we’ve received your entry!",
+    giveaway: [
+      "Thanks for entering the Hybrid Hub × HX365 giveaway!",
+      "We’ve received your form. Imagine crossing the finish line with a teammate you haven’t met yet!",
+      "If we draw your name, we’ll email you to confirm your availability and your team’s category.",
+      "Good luck and happy training!",
+    ],
     launchSubject: "Hybrid Hub — you're on the launch list",
     launch: "We've received your request to hear about the Hybrid Hub app launch. Thanks for being part of it from the start! We'll email you when the app is available.",
     contactSubject: "Hybrid Hub — we've received your message",
@@ -89,9 +110,11 @@ export function makeEmail(submission: Submission, recipient: RecipientKind, send
       else offerParagraphs.push(Date.now()>=offer.launchedAt ? campaign.opened : `${campaign.opens} ${date(offer.launchedAt)}.`,`${campaign.expires} ${date(offer.launchedAt+60*86400000)}.`,campaign.redeem);
     }
   }
+  const firstName = name.split(/\s+/, 1)[0];
+  const greetingName = kind === "giveaway" ? (/^[\p{L}\p{M}’'-]+$/u.test(firstName) ? firstName : "") : name;
   const paragraphs = recipient === "user" ? [
-    `${text.hello}${name ? ` ${name}` : ""},`,
-    ...(offer?.opening ? [] : [partner ? partnerReply[language] : text[kind]]),
+    `${text.hello}${greetingName ? ` ${greetingName}` : ""},`,
+    ...(offer?.opening ? [] : kind === "giveaway" ? text.giveaway : [partner ? partnerReply[language] : text[kind]]),
     ...offerParagraphs,
     text.reply,
     ...(kind === "launch" ? [offer ? campaign.unsubscribe : text.unsubscribe] : []),
@@ -101,7 +124,7 @@ export function makeEmail(submission: Submission, recipient: RecipientKind, send
     `Email: ${email}`,
     ...(name ? [`Nome: ${name}`] : []),
     `Idioma: ${language.toUpperCase()}`,
-    ...(kind === "contact" ? [`Assunto: ${submission.subject}`, `Mensagem:\n${submission.message}`] : []),
+    ...(kind !== "launch" ? [`Assunto: ${submission.subject}`, `Mensagem:\n${submission.message}`] : []),
     `Recebido em: ${new Date(submission.created_at).toISOString()}`,
     `Referência: ${submission.id}`,
     `Registo de consentimento/privacidade: ${submission.consent_text}`,
@@ -109,7 +132,9 @@ export function makeEmail(submission: Submission, recipient: RecipientKind, send
     ...(offer?.code ? [`Consentimento da campanha: ${campaign.consent}`] : []),
     ...(kind === "launch" || partner ? ["Consultar a área privada: https://hybridhub.pt/inscritos"] : []),
   ];
-  const subject = recipient === "user" ? (offer?.opening ? {pt:"Hybrid Hub — já podes utilizar a tua oferta",es:"Hybrid Hub — ya puedes utilizar tu regalo",en:"Hybrid Hub — your gift offer is ready to use"}[language] : partner ? { pt: "Hybrid Hub — recebemos o teu interesse", es: "Hybrid Hub — hemos recibido tu solicitud", en: "Hybrid Hub — thanks for your interest" }[language] : text[`${kind}Subject`]) : `Hybrid Hub — ${partner ? "novo interesse: coaches e comunidades" : kind === "launch" ? "nova inscrição" : "novo contacto"}`;
+  const adminSubject = kind === "giveaway" ? "nova participação no giveaway HX365"
+    : partner ? "novo interesse: coaches e comunidades" : kind === "launch" ? "nova inscrição" : "novo contacto";
+  const subject = recipient === "user" ? (offer?.opening ? {pt:"Hybrid Hub — já podes utilizar a tua oferta",es:"Hybrid Hub — ya puedes utilizar tu regalo",en:"Hybrid Hub — your gift offer is ready to use"}[language] : partner ? { pt: "Hybrid Hub — recebemos o teu interesse", es: "Hybrid Hub — hemos recibido tu solicitud", en: "Hybrid Hub — thanks for your interest" }[language] : text[`${kind}Subject`]) : `Hybrid Hub — ${adminSubject}`;
   const body = paragraphs.map(paragraph => `<p style="margin:0 0 18px;line-height:1.6">${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`).join("");
   return {
     sender: { email: senderEmail, name: "Hybrid Hub" },
