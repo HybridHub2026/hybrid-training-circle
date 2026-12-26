@@ -27,7 +27,7 @@ export function FloatingContact() {
       },
       { rootMargin: "-64px 0px 0px 0px" },
     );
-    const targets = document.querySelectorAll("main form, #funcionalidades a[href='#aviso-lancamento'], footer");
+    const targets = document.querySelectorAll("main form, #funcionalidades a[href='#aviso-lancamento'], #app a[href='#aviso-lancamento'], footer");
     targets.forEach((target) => observer.observe(target));
     if (!targets.length) setVisible(true);
     return () => observer.disconnect();

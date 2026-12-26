@@ -1,12 +1,31 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { Features } from "@/components/site/Sections";
+import { AppSummary, Features } from "@/components/site/Sections";
 
 const locale = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("@tanstack/react-router", () => ({
   useRouterState: ({ select }: { select: (state: { location: typeof locale }) => unknown }) =>
     select({ location: locale }),
 }));
+
+it.each([
+  ["/", "O TEU PRÓXIMO DESAFIO COMEÇA AQUI.", "Em breve", "Avisem-me no lançamento"],
+  ["/es", "TU PRÓXIMO RETO EMPIEZA AQUÍ.", "Próximamente", "Avísame del lanzamiento"],
+  ["/en", "YOUR NEXT CHALLENGE STARTS HERE.", "Coming soon", "Notify me at launch"],
+])("keeps the launch link in the compact app summary only at %s", (path, title, status, action) => {
+  locale.pathname = path;
+  const html = renderToStaticMarkup(<><Features showLaunchCta={false} /><AppSummary /></>);
+  const page = new DOMParser().parseFromString(html, "text/html");
+  expect(page.querySelectorAll("#funcionalidades article")).toHaveLength(6);
+  expect(page.querySelector("#funcionalidades a")).toBeNull();
+  const summary = page.querySelector("#app")!;
+  expect(summary.querySelector("h2")?.textContent).toBe(title);
+  expect(summary.querySelector("img")).toBeNull();
+  expect(summary.textContent).toContain("App Store");
+  expect(summary.textContent).toContain("Google Play");
+  expect(summary.textContent?.split(status)).toHaveLength(3);
+  expect(summary.querySelector('a[href="#aviso-lancamento"]')?.textContent).toBe(action);
+});
 
 it.each([
   ["pt", "Já te aconteceu?", "sem comissões", "Avisem-me no lançamento"],

@@ -52,7 +52,7 @@ const labels = {
 const arrow =
   "grid size-11 shrink-0 place-items-center rounded-full border border-primary text-primary transition-colors enabled:cursor-pointer enabled:hover:bg-primary enabled:hover:text-background disabled:border-border disabled:text-muted-foreground/60 focus-visible:outline-2 focus-visible:outline-primary";
 
-export function Features() {
+export function Features({ showLaunchCta = true }: { showLaunchCta?: boolean }) {
   const language = useLanguage();
   const copy = labels[language];
   const [viewport, api] = useEmblaCarousel({
@@ -213,13 +213,15 @@ export function Features() {
             />
           ))}
         </div>
-        <div className="mt-6 flex flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
-          <p className="text-base font-semibold md:text-xl">{copy.action}</p>
-          <a className="btn-primary w-full text-center sm:w-auto" href="#aviso-lancamento">
-            <T>Avisem-me no lançamento</T>
-            <ArrowRight size={16} aria-hidden="true" />
-          </a>
-        </div>
+        {showLaunchCta && (
+          <div className="mt-6 flex flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
+            <p className="text-base font-semibold md:text-xl">{copy.action}</p>
+            <a className="btn-primary w-full text-center sm:w-auto" href="#aviso-lancamento">
+              <T>Avisem-me no lançamento</T>
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          </div>
+        )}
       </div>
       <dialog
         ref={dialog}

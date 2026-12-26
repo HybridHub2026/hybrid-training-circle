@@ -181,6 +181,33 @@ export function Community({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
   );
 }
 
+export function AppSummary() {
+  return (
+    <section id="app" aria-labelledby="app-title" className={`scroll-mt-16 py-8 text-center md:py-12 ${wrap}`}>
+      <p className="eyebrow"><T>A app</T></p>
+      <h2 id="app-title" className="mx-auto mt-3 max-w-3xl text-balance text-3xl leading-[1.08] md:text-5xl">
+        <T>O TEU PRÓXIMO DESAFIO</T>{" "}<span className="block text-primary"><T>COMEÇA AQUI.</T></span>
+      </h2>
+      <p className="mx-auto mt-4 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base md:text-lg">
+        <T>A Hybrid Hub está a chegar. Prepara-te para encontrar parceiros, descobrir novos desafios e treinar em comunidade.</T>
+      </p>
+      <div className="mx-auto mt-5 grid max-w-md grid-cols-2 gap-3">
+        {["App Store", "Google Play"].map((store) => (
+          <div key={store} className="flex flex-col items-center justify-center rounded-sm border border-dashed border-border px-1 py-2.5 uppercase sm:flex-row sm:gap-1.5">
+            <span className="text-xs font-semibold tracking-wider">{store}</span>
+            <span className="text-[11px] tracking-wide text-muted-foreground">
+              <span aria-hidden="true" className="hidden sm:inline">— </span><T>Em breve</T>
+            </span>
+          </div>
+        ))}
+      </div>
+      <a href="#aviso-lancamento" className="btn-primary mt-5 w-full px-3 text-xs sm:w-auto sm:px-7 sm:text-sm">
+        <T>Avisem-me no lançamento</T><ArrowRight size={16} aria-hidden="true" className="shrink-0" />
+      </a>
+    </section>
+  );
+}
+
 export function AppShowcase({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
   const screens = appScreens[useLanguage()];
   const Heading = headingLevel === 1 ? "h1" : "h2";
