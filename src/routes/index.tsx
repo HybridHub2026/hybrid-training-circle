@@ -1,5 +1,7 @@
 import { languageAlternates } from "@/i18n/language";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLoaderData } from "@tanstack/react-router";
+import { loadPublicProfiles } from "@/lib/public-profiles";
+import { selectMemberHighlights, type MemberHighlights } from "@/components/site/member-profiles";
 import { Hero, About, Features, HowItWorksSummary, Community, AppSummary, Shop, FinalCta } from "@/components/site/Sections";
 import logo from "@/assets/hybrid-hub-logo.png";
 
@@ -26,7 +28,17 @@ const structuredData = JSON.stringify({
   ],
 });
 
+export async function homeLoader() {
+  // The homepage must still work when the directory is offline or not configured.
+  try {
+    return selectMemberHighlights(await loadPublicProfiles());
+  } catch {
+    return [];
+  }
+}
+
 export const Route = createFileRoute("/")({
+  loader: homeLoader,
   head: () => ({
     meta: [
       { title: "Hybrid Hub | Corrida, HYROX e treino híbrido em Portugal" },
@@ -37,16 +49,21 @@ export const Route = createFileRoute("/")({
     links: [...languageAlternates("/"), { rel: "canonical", href: "https://hybridhub.pt/" }],
     scripts: [{ type: "application/ld+json", children: structuredData }],
   }),
-  component: () => (
+  component: HomePage,
+});
+
+function HomePage() {
+  const highlights = useLoaderData({ strict: false }) as MemberHighlights;
+  return (
     <>
       <Hero />
       <About />
       <Features showLaunchCta={false} />
       <HowItWorksSummary />
-      <Community />
+      <Community highlights={highlights} />
       <AppSummary />
       <Shop />
       <FinalCta />
     </>
-  ),
-});
+  );
+}

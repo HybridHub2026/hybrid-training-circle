@@ -19,6 +19,19 @@ function setupFetch(ok = true) {
 }
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); locale.pathname = "/es"; });
 
+it.each([["/", "Quero receber o aviso"], ["/es", "Quiero recibir el aviso"], ["/en", "Notify me at launch"]])("requires consent before the launch button on %s", async (path, label) => {
+  locale.pathname = path;
+  setupFetch();
+  render(<LaunchNotice />);
+  const consent = screen.getByRole("checkbox");
+  const submit = screen.getByRole("button", { name: label });
+  await waitFor(() => expect(submit).toBeEnabled());
+  expect(consent).toBeRequired();
+  expect(consent).not.toBeChecked();
+  expect(consent.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(document.querySelectorAll("details li")).toHaveLength(4);
+});
+
 it("submits English consent and confirms success in English", async () => {
   locale.pathname = "/en";
   const fetch = setupFetch();
@@ -26,7 +39,7 @@ it("submits English consent and confirms success in English", async () => {
   await waitFor(() => expect(screen.getByRole("button")).toBeEnabled());
   fireEvent.change(screen.getByLabelText("Your email"), { target: { value: "locale-test@example.com" } });
   fireEvent.click(screen.getByRole("checkbox"));
-  fireEvent.click(screen.getByRole("button", { name: "I'd like to take part" }));
+  fireEvent.click(screen.getByRole("button", { name: "Notify me at launch" }));
   await waitFor(() => expect(screen.getByText("We've received your request!")).toBeVisible());
   const post = fetch.mock.calls.find(([, options]) => options?.method === "POST");
   expect(post?.[0]).toBe("/api/forms");
@@ -42,7 +55,7 @@ it("submits the Spanish consent to the website form service and confirms success
   await waitFor(() => expect(screen.getByRole("button")).toBeEnabled());
   fireEvent.change(screen.getByLabelText("Tu correo electrónico"), { target: { value: "locale-test@example.com" } });
   fireEvent.click(screen.getByRole("checkbox"));
-  fireEvent.click(screen.getByRole("button", { name: "Quiero formar parte" }));
+  fireEvent.click(screen.getByRole("button", { name: "Quiero recibir el aviso" }));
   await waitFor(() => expect(screen.getByText("¡Hemos recibido tu solicitud!")).toBeVisible());
   const post = fetch.mock.calls.find(([, options]) => options?.method === "POST");
   expect(post?.[0]).toBe("/api/forms");
@@ -58,7 +71,7 @@ it("shows Spanish failure feedback without clearing the email", async () => {
   await waitFor(() => expect(screen.getByRole("button")).toBeEnabled());
   fireEvent.change(screen.getByLabelText("Tu correo electrónico"), { target: { value: "locale-test@example.com" } });
   fireEvent.click(screen.getByRole("checkbox"));
-  fireEvent.click(screen.getByRole("button", { name: "Quiero formar parte" }));
+  fireEvent.click(screen.getByRole("button", { name: "Quiero recibir el aviso" }));
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("No se ha podido enviar la solicitud."));
   expect(screen.getByLabelText("Tu correo electrónico")).toHaveValue("locale-test@example.com");
 });

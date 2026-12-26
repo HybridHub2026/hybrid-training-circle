@@ -3,7 +3,7 @@ export const launchOfferCopy = {
     eyebrow: "Oferta de lançamento · Primeiros 100 inscritos",
     title: "FAZ PARTE DESDE O PRIMEIRO DIA.",
     intro:
-      "Recebe o aviso de lançamento da app e reserva um bucket hat de oferta na compra de qualquer produto do merchandising Hybrid Hub (exceto bucket hats).",
+      "Deixa o teu email para saberes quando a app for lançada.",
     highlight: "1 BUCKET HAT DE OFERTA",
     shopTerms: "Bucket hat de oferta para os primeiros 100 inscritos nesta campanha, na compra de qualquer produto do merchandising Hybrid Hub (exceto bucket hats). Uma oferta por pessoa, utilizável uma única vez.",
     shopButton: "Inscrever-me e ver condições",
@@ -16,7 +16,7 @@ export const launchOfferCopy = {
     ],
     consent:
       "Quero receber por email o aviso de lançamento da app, a abertura do merchandising e as informações para utilizar esta oferta. Posso cancelar a qualquer momento por resposta ao email.",
-    button: "Quero fazer parte",
+    button: "Quero receber o aviso",
     success:
       "Recebemos a tua inscrição. Consulta o email de confirmação para saberes se a oferta ficou reservada e guarda o teu código, caso tenha sido atribuído.",
     full: "As reservas desta oferta já terminaram. Podes continuar a inscrever-te para receber o aviso de lançamento da app.",
@@ -40,7 +40,7 @@ export const launchOfferCopy = {
     eyebrow: "Oferta de lanzamiento · Primeras 100 inscripciones",
     title: "FORMA PARTE DESDE EL PRIMER DÍA.",
     intro:
-      "Recibe el aviso de lanzamiento de la app y reserva un bucket hat de regalo con la compra de cualquier producto del merchandising Hybrid Hub (excepto bucket hats).",
+      "Déjanos tu correo electrónico y te avisaremos cuando lancemos la app.",
     highlight: "1 BUCKET HAT DE REGALO",
     shopTerms: "Bucket hat de regalo para las primeras 100 inscripciones en esta campaña, con la compra de cualquier producto del merchandising Hybrid Hub (excepto bucket hats). Un regalo por persona, válido una sola vez.",
     shopButton: "Inscribirme y ver condiciones",
@@ -53,7 +53,7 @@ export const launchOfferCopy = {
     ],
     consent:
       "Quiero recibir por correo electrónico el aviso de lanzamiento de la app, la apertura de la tienda de merchandising y la información para utilizar esta oferta. Puedo cancelar en cualquier momento respondiendo al correo electrónico.",
-    button: "Quiero formar parte",
+    button: "Quiero recibir el aviso",
     success:
       "Hemos recibido tu inscripción. Consulta el correo electrónico de confirmación para saber si tu regalo está reservado y guarda tu código si se te ha asignado uno.",
     full: "Las reservas de esta oferta han terminado. Puedes seguir inscribiéndote para recibir el aviso de lanzamiento de la app.",
@@ -77,7 +77,7 @@ export const launchOfferCopy = {
     eyebrow: "Launch offer · First 100 sign-ups",
     title: "BE PART OF IT FROM DAY ONE.",
     intro:
-      "Get the app launch notification and reserve a free bucket hat when you buy any Hybrid Hub merchandise product (except bucket hats).",
+      "Leave your email and we’ll let you know when the app launches.",
     highlight: "1 FREE BUCKET HAT",
     shopTerms: "A free bucket hat for the first 100 campaign sign-ups when you buy any Hybrid Hub merchandise product (except bucket hats). One gift per person, redeemable once.",
     shopButton: "Sign up and view conditions",
@@ -90,7 +90,7 @@ export const launchOfferCopy = {
     ],
     consent:
       "I want to receive the app launch notification, the merchandise launch announcement and the information needed to use this offer by email. I can unsubscribe at any time by replying to the email.",
-    button: "I'd like to take part",
+    button: "Notify me at launch",
     success:
       "We've received your sign-up. Check the confirmation email to see whether your gift has been reserved, and keep your code if one has been assigned.",
     full: "Reservations for this offer have closed. You can still sign up to hear when the app launches.",

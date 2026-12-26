@@ -13,7 +13,9 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { T, useLanguage } from "@/i18n";
-import { featureScreen, stories, topics } from "./feature-stories";
+import { featureScreen, stories, topics as appTopics } from "./feature-stories";
+
+const homeTopics = ["training", ...appTopics.filter((topic) => topic !== "training")] as const;
 
 const icons = {
   partners: Users,
@@ -53,6 +55,7 @@ const arrow =
   "grid size-11 shrink-0 place-items-center rounded-full border border-primary text-primary transition-colors enabled:cursor-pointer enabled:hover:bg-primary enabled:hover:text-background disabled:border-border disabled:text-muted-foreground/60 focus-visible:outline-2 focus-visible:outline-primary";
 
 export function Features({ showLaunchCta = true }: { showLaunchCta?: boolean }) {
+  const topics = showLaunchCta ? appTopics : homeTopics;
   const language = useLanguage();
   const copy = labels[language];
   const [viewport, api] = useEmblaCarousel({
@@ -101,7 +104,7 @@ export function Features({ showLaunchCta = true }: { showLaunchCta?: boolean }) 
       className="scroll-mt-16 bg-muted"
     >
       <div className="mx-auto max-w-7xl px-5 py-8 md:px-10 md:py-12">
-        <div className="mb-5 flex items-center justify-between gap-2 md:mb-7">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 md:mb-7">
           <div>
             <p className="eyebrow">
               <T>Funcionalidades</T>
@@ -117,11 +120,11 @@ export function Features({ showLaunchCta = true }: { showLaunchCta?: boolean }) 
             <p
               role="status"
               aria-atomic="true"
-              className="whitespace-nowrap text-sm font-semibold tabular-nums max-[380px]:sr-only"
+              className="whitespace-nowrap text-xs font-semibold tabular-nums md:text-sm"
             >
               <span className="sr-only">{stories[language][current].label} </span>
-              <span className="text-primary">0{index + 1}</span>
-              <span className="text-muted-foreground"> / 0{topics.length}</span>
+              <span className="text-primary">{index + 1}</span>
+              <span className="text-muted-foreground">/{topics.length}</span>
             </p>
             <button
               type="button"
@@ -205,7 +208,7 @@ export function Features({ showLaunchCta = true }: { showLaunchCta?: boolean }) 
             })}
           </div>
         </div>
-        <div className="mt-4 flex gap-1.5" aria-hidden="true">
+        <div className="mt-4 flex gap-1.5" data-clear-contact aria-hidden="true">
           {topics.map((topic) => (
             <span
               key={topic}

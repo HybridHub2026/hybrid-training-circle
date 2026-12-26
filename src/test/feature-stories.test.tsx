@@ -17,6 +17,8 @@ it.each([
   const html = renderToStaticMarkup(<><Features showLaunchCta={false} /><AppSummary /></>);
   const page = new DOMParser().parseFromString(html, "text/html");
   expect(page.querySelectorAll("#funcionalidades article")).toHaveLength(6);
+  expect(page.querySelector("#funcionalidades article img")?.getAttribute("src")).toContain("training-");
+  expect(page.querySelector("#funcionalidades [role=status]")?.textContent).toContain("1/6");
   expect(page.querySelector("#funcionalidades a")).toBeNull();
   const summary = page.querySelector("#app")!;
   expect(summary.querySelector("h2")?.textContent).toBe(title);

@@ -15,22 +15,44 @@ export function FloatingContact() {
       return;
     }
     const blocking = new Set<Element>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) blocking.add(entry.target);
-          else blocking.delete(entry.target);
-        }
-        const clear = blocking.size === 0;
-        setVisible(clear);
-        if (!clear) setOpen(false);
-      },
-      { rootMargin: "-64px 0px 0px 0px" },
-    );
+    const update: IntersectionObserverCallback = (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) blocking.add(entry.target);
+        else blocking.delete(entry.target);
+      }
+      const clear = blocking.size === 0;
+      setVisible(clear);
+      if (!clear) setOpen(false);
+    };
+    const observer = new IntersectionObserver(update, { rootMargin: "-64px 0px 0px 0px" });
     const targets = document.querySelectorAll("main form, #funcionalidades a[href='#aviso-lancamento'], #app a[href='#aviso-lancamento'], footer");
     targets.forEach((target) => observer.observe(target));
     if (!targets.length) setVisible(true);
-    return () => observer.disconnect();
+    // Only hide near the floating button, so longer sections still offer contact.
+    const obstacles = Array.from(document.querySelectorAll(
+      document.querySelector("[data-home-hero]")
+        ? "main [data-clear-contact], main section p, main section a"
+        : "main [data-clear-contact]",
+    )).filter((element) => !Array.from(targets).includes(element));
+    let corner: IntersectionObserver | undefined;
+    function watchCorner() {
+      corner?.disconnect();
+      obstacles.forEach((element) => blocking.delete(element));
+      const width = window.innerWidth >= 768 ? 230 : 80;
+      const top = Math.max(0, window.innerHeight - 92);
+      const left = Math.max(0, document.documentElement.clientWidth - width);
+      corner = new IntersectionObserver(update, { rootMargin: `-${top}px 0px 0px -${left}px` });
+      for (const element of obstacles) corner.observe(element);
+    }
+    if (obstacles.length) {
+      watchCorner();
+      window.addEventListener("resize", watchCorner);
+    }
+    return () => {
+      observer.disconnect();
+      corner?.disconnect();
+      window.removeEventListener("resize", watchCorner);
+    };
   }, []);
 
   if (!visible) return null;

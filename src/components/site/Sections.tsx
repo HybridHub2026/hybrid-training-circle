@@ -6,6 +6,7 @@ import { Smartphone, ArrowRight, Compass, UsersRound, Dumbbell } from "lucide-re
 import hero from "@/assets/glimpse-hybrid-leiria-runner.jpg";
 import train from "@/assets/hybrid-hub-community-sunset.png";
 import { appScreens } from "./app-screens";
+import type { MemberHighlights } from "./member-profiles";
 import merch from "@/assets/hybrid-hub-em-breve.png";
 
 export { Features } from "./FeatureCarousel";
@@ -14,16 +15,16 @@ const wrap = "mx-auto max-w-7xl px-5 md:px-10";
 
 export function Hero() {
   return (
-    <section className="relative flex min-h-[100svh] items-center overflow-hidden">
+    <section data-home-hero className="relative flex min-h-[100svh] items-center overflow-hidden">
       <Localized as="img" src={hero} alt="Atleta a correr num evento de corrida ao ar livre" width={1920} height={1280} className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-background/72 md:bg-background/60" />
-        <div className={`relative w-full pb-8 pt-20 md:pb-16 md:pt-28 ${wrap}`}>
-          <h1 className="text-5xl sm:text-6xl lg:text-9xl"><T>{"TRAIN•"}</T><br /><span className="text-primary"><T>{"CONNECT•"}</T></span><br /><T>{"COMPETE"}</T></h1>
-        <p className="mt-6 max-w-xl text-lg font-medium md:text-xl"><T>{"Encontra companhia para correr, treinar e preparar a tua próxima prova."}</T></p>
-        <p className="mt-3 max-w-xl text-muted-foreground"><T>{"Para quem está a começar ou já treina. A app Hybrid Hub está em preparação para iOS e Android."}</T></p>
-        <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-          <Localized as="a" href="#aviso-lancamento" className="btn-primary"><T>{"Avisem-me no lançamento "}</T><ArrowRight size={16} /></Localized>
-          <Link to="/como-funciona" className="btn-ghost"><T>{"Como funciona"}</T></Link>
+      <div className={`relative w-full pb-8 pt-20 md:pb-10 md:pt-24 [@media(max-height:720px)]:pb-4 [@media(max-height:720px)]:pt-20 ${wrap}`}>
+        <h1 className="text-5xl sm:text-6xl lg:text-[clamp(4rem,17svh,8rem)]"><T>{"TRAIN•"}</T><br /><span className="text-primary"><T>{"CONNECT•"}</T></span><br /><T>{"COMPETE"}</T></h1>
+        <p className="mt-6 max-w-xl text-lg font-medium md:text-xl [@media(max-height:720px)]:mt-4"><T>{"Encontra companhia para correr, treinar e preparar a tua próxima prova."}</T></p>
+        <p className="mt-2 max-w-xl text-neutral-200"><T>Em breve para iOS e Android.</T></p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row [@media(max-height:720px)]:mt-5">
+          <a href="#aviso-lancamento" className="btn-primary px-3 text-center text-xs sm:px-7 sm:text-sm"><T>Avisem-me no lançamento</T><ArrowRight size={16} aria-hidden="true" className="shrink-0" /></a>
+          <a href="#funcionalidades" className="btn-ghost px-3 text-center text-xs sm:px-7 sm:text-sm"><T>Ver a app em ação</T></a>
         </div>
       </div>
     </section>
@@ -37,8 +38,14 @@ export function About({ compact = false }: { compact?: boolean }) {
       <div>
         <p className="eyebrow"><T>{"Sobre a Hybrid Hub"}</T></p>
         <h2 className="mt-4 text-3xl md:text-5xl"><T>{"MAIS DO QUE "}</T><span className="text-primary"><T>{"TREINAR."}</T></span></h2>
-        <p className="mt-6 text-muted-foreground md:text-lg"><T>{"Nem sempre é fácil encontrar alguém com quem treinar ou participar numa prova. A Hybrid Hub nasceu para aproximar pessoas que partilham interesses, objetivos e a vontade de praticar desporto."}</T></p>
-        <p className="mt-4 text-muted-foreground md:text-lg"><T>{"Não organizamos todos os treinos nem todos os eventos — ajudamos-te a encontrar as pessoas e as oportunidades certas."}</T></p>
+        {compact ? (
+          <>
+            <p className="mt-6 text-muted-foreground md:text-lg"><T>{"Nem sempre é fácil encontrar alguém com quem treinar ou participar numa prova. A Hybrid Hub nasceu para aproximar pessoas que partilham interesses, objetivos e a vontade de praticar desporto."}</T></p>
+            <p className="mt-4 text-muted-foreground md:text-lg"><T>{"Não organizamos todos os treinos nem todos os eventos — ajudamos-te a encontrar as pessoas e as oportunidades certas."}</T></p>
+          </>
+        ) : (
+          <p className="mt-5 text-pretty text-muted-foreground md:text-lg"><T>A Hybrid Hub nasceu para juntar quem quer treinar, mas nem sempre tem com quem. Encontra pessoas com o teu ritmo, partilha objetivos e transforma cada treino numa experiência em conjunto.</T></p>
+        )}
       </div>
     </section>
   );
@@ -148,34 +155,53 @@ export function HowItWorks({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
   );
 }
 
-export function Community({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
+export function Community({ headingLevel = 2, highlights = [] }: { headingLevel?: 1 | 2; highlights?: MemberHighlights }) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
     <section className="bg-muted">
-      <div className={`py-8 md:py-20 ${wrap}`}>
+      <div className={`py-8 ${headingLevel === 1 ? "md:py-20" : "md:py-12"} ${wrap}`}>
         <p className="eyebrow"><T>{"Comunidade"}</T></p>
-        <Heading className="mt-4 text-4xl md:text-6xl"><T>{"HÁ ESPAÇO "}</T><span className="text-primary"><T>{"PARA TI."}</T></span></Heading>
+        <Heading className="mt-4 text-balance text-4xl md:text-6xl"><T>{"HÁ ESPAÇO "}</T><span className="text-primary"><T>{"PARA TI."}</T></span></Heading>
+        {headingLevel === 1 && (
         <p className="mt-6 max-w-2xl text-muted-foreground md:text-lg"><T>{"Seja para correr, combinar corrida e força no treino híbrido ou preparar uma prova como HYROX, a Hybrid Hub aproxima pessoas com vontade de treinar em conjunto em Portugal."}</T></p>
-        <div className="mt-10 grid gap-px bg-border sm:grid-cols-3 md:mt-12">
+        )}
+        <div className={`grid gap-px bg-border sm:grid-cols-3 ${headingLevel === 1 ? "mt-10 md:mt-12" : "mt-4 md:mt-7"}`}>
           <T>{[
             { title: "A COMEÇAR", text: "Dá os primeiros passos com companhia e ganha confiança ao teu ritmo." },
             { title: "A TREINAR", text: "Partilha a rotina, mantém a motivação e encontra novos parceiros de treino." },
             { title: "A COMPETIR", text: "Encontra quem partilhe os teus objetivos e prepara a próxima prova em conjunto." },
           ].map(({ title, text }) => (
-            <div key={title} className="bg-muted py-4 md:py-6 sm:px-6">
-              <h3 className="text-2xl font-extrabold"><T>{title}</T></h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base"><T>{text}</T></p>
+            <div key={title} className={`bg-muted sm:px-6 ${headingLevel === 1 ? "py-4 md:py-6" : "py-3 sm:first:pl-0"}`}>
+              <h3 className={`font-extrabold ${headingLevel === 1 ? "text-2xl" : "text-xl md:text-2xl"}`}><T>{title}</T></h3>
+              <p className={`text-sm leading-relaxed text-muted-foreground md:text-base ${headingLevel === 1 ? "mt-3" : "mt-1"}`}><T>{text}</T></p>
             </div>
           ))}</T>
         </div>
-        <T>{headingLevel === 2 && (
-          <div className="mt-8 grid auto-rows-fr gap-4 md:grid-cols-2">
-            <Link to="/comunidade" className="btn-ghost grid h-full min-h-16 w-full min-w-0 grid-cols-[1rem_minmax(0,1fr)_1rem] text-center"><span aria-hidden="true" /><span className="min-w-0"><T>{"Explora a comunidade "}</T></span><ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link to="/quem-ja-faz-parte" className="btn-ghost grid h-full min-h-16 w-full min-w-0 grid-cols-[1rem_minmax(0,1fr)_1rem] border-primary text-center text-primary"><span aria-hidden="true" /><span className="min-w-0"><T>{"Quem já faz parte"}</T></span><ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link to="/parceiros-de-treino" className="btn-ghost grid h-full min-h-16 w-full min-w-0 grid-cols-[1rem_minmax(0,1fr)_1rem] text-center"><span aria-hidden="true" /><span className="min-w-0"><T>{"Como encontrar parceiros"}</T></span><ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link to="/coaches-comunidades" className="btn-ghost grid h-full min-h-16 w-full min-w-0 grid-cols-[1rem_minmax(0,1fr)_1rem] border-primary text-center hover:bg-primary hover:text-background"><span aria-hidden="true" /><span className="min-w-0"><T>{"És coach ou representas uma comunidade?"}</T></span><ArrowRight size={16} aria-hidden="true" /></Link>
+        {headingLevel === 2 && (
+          <div className="mt-4 border-t border-border pt-5 md:mt-7 md:pt-7">
+            {highlights.length > 0 && (
+              <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
+                <p className="text-lg font-semibold md:text-xl"><T>Já há quem faça parte. Só faltas tu.</T></p>
+                <ul className="flex flex-wrap gap-x-5 gap-y-2 max-sm:grid max-sm:grid-flow-col max-sm:auto-cols-fr max-sm:gap-2">
+                  {highlights.map(({ id, name, src }) => (
+                    <li key={id} className="flex min-w-0 items-center gap-2 max-sm:flex-col">
+                      <img src={src} width={52} height={52} alt="" loading="lazy" className="size-13 shrink-0 rounded-lg border border-border bg-black object-contain" />
+                      <span className="text-center text-xs font-medium [overflow-wrap:anywhere] md:text-sm">{name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="grid gap-3 md:grid-cols-2">
+              <Link to="/quem-ja-faz-parte" className="btn-primary min-h-12 px-4 text-center text-xs md:text-sm"><T>Quem já faz parte</T><ArrowRight size={16} className="shrink-0" aria-hidden="true" /></Link>
+              <Link to="/coaches-comunidades" className="btn-ghost min-h-12 border-primary px-4 text-center text-xs hover:bg-primary md:text-sm"><T>És coach ou representas uma comunidade?</T><ArrowRight size={16} className="shrink-0" aria-hidden="true" /></Link>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-x-6 text-sm text-neutral-300 underline underline-offset-4">
+              <Link to="/comunidade" className="py-2 hover:text-primary"><T>Explora a comunidade</T></Link>
+              <Link to="/parceiros-de-treino" className="py-2 hover:text-primary"><T>Como encontrar parceiros</T></Link>
+            </div>
           </div>
-        )}</T>
+        )}
       </div>
     </section>
   );
@@ -251,7 +277,7 @@ export function Shop() {
             <T>{merchItems.map((m) => <li key={m} className="flex gap-3"><span className="text-primary"><T>{"—"}</T></span><T>{m}</T></li>)}</T>
           </ul>
           <p className="mt-8 text-sm font-bold tracking-[0.25em] text-primary"><T>{"EU NÃO TREINO SOZINHO."}</T></p>
-          <Link to="/loja" className="btn-ghost mt-8"><T>{"Merch Hybrid Hub — em breve"}</T></Link>
+          <Link to="/loja" className="btn-ghost mt-6"><T>Ver a coleção</T><ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
       </div>
     </section>
