@@ -13,15 +13,30 @@ export type MemberProfile = {
   website?: `https://${string}`;
 };
 
-export function selectMemberHighlights(profiles: Pick<MemberProfile, "id" | "kind" | "name" | "image">[]) {
-  const pictured = profiles.flatMap(({ id, kind, name, image }) =>
-    image ? [{ id, kind, name, src: image.src }] : [],
-  );
-  // Keep the directory order, reserving a place for each kind when possible.
-  const highlights = pictured.slice(0, 3);
-  const otherKind = pictured.find((profile) => profile.kind !== pictured[0]?.kind);
-  if (otherKind && !highlights.includes(otherKind)) highlights[2] = otherKind;
-  return highlights.map(({ id, name, src }) => ({ id, name, src }));
+type Candidate = Pick<MemberProfile, "id" | "kind" | "name" | "image">;
+
+export function selectMemberHighlights(profiles: Candidate[], random = Math.random) {
+  // Shuffle a copy in the route loader so rendering never reshuffles the cards.
+  const pool = profiles.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+  }
+
+  const coaches = pool.filter((profile) => profile.kind === "coach").length;
+  let selected = pool.slice(0, 3);
+  if (pool.length > 3 && coaches > 0 && coaches < pool.length) {
+    // Reserve one spot per kind, then allocate the third proportionally.
+    const expectedCoaches = (3 * coaches) / pool.length;
+    const coachSlots = random() < expectedCoaches - 1 ? 2 : 1;
+    const slots = { coach: coachSlots, community: 3 - coachSlots };
+    selected = pool.filter(({ kind }) => {
+      if (!slots[kind]) return false;
+      slots[kind]--;
+      return true;
+    });
+  }
+  return selected.map(({ id, kind, name, image }) => ({ id, kind, name, src: image?.src }));
 }
 
 export type MemberHighlights = ReturnType<typeof selectMemberHighlights>;

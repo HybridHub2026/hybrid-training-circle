@@ -183,9 +183,15 @@ export function Community({ headingLevel = 2, highlights = [] }: { headingLevel?
               <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
                 <p className="text-lg font-semibold md:text-xl"><T>Já há quem faça parte. Só faltas tu.</T></p>
                 <ul className="flex flex-wrap gap-x-5 gap-y-2 max-sm:grid max-sm:grid-flow-col max-sm:auto-cols-fr max-sm:gap-2">
-                  {highlights.map(({ id, name, src }) => (
+                  {highlights.map(({ id, kind, name, src }) => (
                     <li key={id} className="flex min-w-0 items-center gap-2 max-sm:flex-col">
-                      <img src={src} width={52} height={52} alt="" loading="lazy" className="size-13 shrink-0 rounded-lg border border-border bg-black object-contain" />
+                      {src ? (
+                        <img src={src} width={52} height={52} alt="" loading="lazy" className="size-13 shrink-0 rounded-lg border border-border bg-black object-contain" />
+                      ) : (
+                        <span className="grid size-13 shrink-0 place-items-center rounded-lg border border-border bg-black text-primary" aria-hidden="true">
+                          {kind === "coach" ? <Dumbbell /> : <UsersRound />}
+                        </span>
+                      )}
                       <span className="text-center text-xs font-medium [overflow-wrap:anywhere] md:text-sm">{name}</span>
                     </li>
                   ))}
