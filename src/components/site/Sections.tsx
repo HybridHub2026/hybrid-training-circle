@@ -2,7 +2,7 @@ import { Link, Localized, T, useLanguage } from "@/i18n";
 
 import { useState, type UIEvent } from "react";
 import { LaunchNotice } from "./LaunchNotice";
-import { Smartphone, ArrowRight } from "lucide-react";
+import { Smartphone, ArrowRight, Compass, UsersRound, Dumbbell } from "lucide-react";
 import hero from "@/assets/glimpse-hybrid-leiria-runner.jpg";
 import train from "@/assets/hybrid-hub-community-sunset.png";
 import { appScreens } from "./app-screens";
@@ -63,10 +63,51 @@ function PhoneSlot({ label, src }: { label: string; src?: string | undefined }) 
 }
 
 const steps = [
-  { n: "01", title: "EXPLORA", text: "Descobre treinos e provas na tua zona." },
-  { n: "02", title: "LIGA-TE", text: "Encontra pessoas com objetivos e horários compatíveis." },
-  { n: "03", title: "TREINA", text: "Combina o local e a hora, e treina em companhia." },
+  {
+    n: "01", title: "EXPLORA", icon: Compass,
+    summary: "Descobre treinos, provas e pessoas perto de ti.",
+    text: "Descobre treinos e provas na tua zona.",
+  },
+  {
+    n: "02", title: "LIGA-TE", icon: UsersRound,
+    summary: "Encontra quem partilha os teus objetivos.",
+    text: "Encontra pessoas com objetivos e horários compatíveis.",
+  },
+  {
+    n: "03", title: "TREINA", icon: Dumbbell,
+    summary: "Combina o encontro e supera-te em conjunto.",
+    text: "Combina o local e a hora, e treina em companhia.",
+  },
 ];
+
+export function HowItWorksSummary() {
+  return (
+    <section id="como-funciona" aria-labelledby="steps-title" className={`scroll-mt-16 py-8 md:py-12 ${wrap}`}>
+      <p className="eyebrow"><T>Como funciona</T></p>
+      <h2 id="steps-title" className="mt-3 text-balance text-3xl leading-[1.08] md:text-5xl">
+        <T>TRÊS PASSOS.</T>{" "}<span className="text-primary"><T>UM OBJETIVO.</T></span>
+      </h2>
+      <ol className="mt-5 grid border-b border-border md:mt-8 md:grid-cols-3 md:gap-8 md:border-0">
+        {steps.map(({ n, title, icon: Icon, summary }) => (
+          <li key={n} className="flex items-start gap-4 border-t border-border py-4 md:border-primary md:pt-5 md:pb-0">
+            <Icon aria-hidden="true" size={28} strokeWidth={1.6} className="shrink-0 text-primary md:size-8" />
+            <div>
+              <h3 className="text-lg md:text-2xl">
+                <span className="mr-2 text-primary" aria-hidden="true">{n}</span><T>{title}</T>
+              </h3>
+              <p className="mt-1 text-pretty text-sm leading-relaxed text-muted-foreground md:mt-2 md:text-base">
+                <T>{summary}</T>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <Link to="/como-funciona" className="btn-ghost mt-6 w-full px-3 text-center text-xs sm:w-auto sm:px-7 sm:text-sm md:mt-8">
+        <T>Descobre como funciona</T><ArrowRight size={16} aria-hidden="true" className="shrink-0" />
+      </Link>
+    </section>
+  );
+}
 
 export function HowItWorks({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
   const screens = appScreens[useLanguage()];

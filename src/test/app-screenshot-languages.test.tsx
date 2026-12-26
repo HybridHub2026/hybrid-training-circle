@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { AppShowcase, HowItWorks } from "@/components/site/Sections";
+import { AppShowcase, HowItWorks, HowItWorksSummary } from "@/components/site/Sections";
 
 const locale = vi.hoisted(() => ({ pathname: "/en" }));
 vi.mock("@tanstack/react-router", () => ({
@@ -8,6 +8,25 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, children, ...props }: { to: string; children: React.ReactNode }) => <a href={to} {...props}>{children}</a>,
 }));
 afterEach(cleanup);
+
+it.each([
+  ["", "TRÊS PASSOS. UM OBJETIVO.", "Descobre como funciona", "Descobre treinos e provas na tua zona."],
+  ["/es", "TRES PASOS. UN OBJETIVO.", "Descubre cómo funciona", "Descubre entrenamientos y competiciones en tu zona."],
+  ["/en", "THREE STEPS. ONE GOAL.", "See how it works", "Discover training sessions and races in your area."],
+])("keeps the home summary separate from the illustrated guide for %s", (prefix, title, action, detail) => {
+  locale.pathname = prefix || "/";
+  const view = render(<HowItWorksSummary />);
+  expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(title);
+  expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: action })).toHaveAttribute("href", prefix + "/como-funciona");
+
+  locale.pathname = prefix + "/como-funciona";
+  view.rerender(<HowItWorks headingLevel={1} />);
+  expect(screen.getByText(detail)).toBeInTheDocument();
+  expect(screen.getAllByRole("img")).toHaveLength(3);
+  expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+});
 
 it("switches all six screenshots with the route language and restores Portuguese originals", () => {
   const view = render(<><HowItWorks /><AppShowcase /></>);
