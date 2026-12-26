@@ -16,8 +16,8 @@ export const Route = createFileRoute("/app")({
   component: () => (
     <div className="pt-8">
       <AppShowcase headingLevel={1} />
-      <LaunchNotice />
       <Features />
+      <LaunchNotice />
     </div>
   ),
 });

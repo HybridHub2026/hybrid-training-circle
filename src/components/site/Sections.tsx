@@ -2,11 +2,13 @@ import { Link, Localized, T, useLanguage } from "@/i18n";
 
 import { useState, type UIEvent } from "react";
 import { LaunchNotice } from "./LaunchNotice";
-import { Users, Dumbbell, Trophy, Ticket, Globe2, UserCheck, Smartphone, ArrowRight } from "lucide-react";
+import { Smartphone, ArrowRight } from "lucide-react";
 import hero from "@/assets/glimpse-hybrid-leiria-runner.jpg";
 import train from "@/assets/hybrid-hub-community-sunset.png";
 import { appScreens } from "./app-screens";
 import merch from "@/assets/hybrid-hub-em-breve.png";
+
+export { Features } from "./FeatureCarousel";
 
 const wrap = "mx-auto max-w-7xl px-5 md:px-10";
 
@@ -37,35 +39,6 @@ export function About({ compact = false }: { compact?: boolean }) {
         <h2 className="mt-4 text-3xl md:text-5xl"><T>{"MAIS DO QUE "}</T><span className="text-primary"><T>{"TREINAR."}</T></span></h2>
         <p className="mt-6 text-muted-foreground md:text-lg"><T>{"Nem sempre é fácil encontrar alguém com quem treinar ou participar numa prova. A Hybrid Hub nasceu para aproximar pessoas que partilham interesses, objetivos e a vontade de praticar desporto."}</T></p>
         <p className="mt-4 text-muted-foreground md:text-lg"><T>{"Não organizamos todos os treinos nem todos os eventos — ajudamos-te a encontrar as pessoas e as oportunidades certas."}</T></p>
-      </div>
-    </section>
-  );
-}
-
-const features = [
-  { icon: Users, title: "ENCONTRA PARCEIROS", text: "Descobre pessoas com quem partilhar treinos e desafios." },
-  { icon: Dumbbell, title: "DESCOBRE TREINOS", text: "Explora oportunidades criadas por outros membros ou cria a tua." },
-  { icon: Trophy, title: "ENCONTRA PROVAS", text: "Descobre eventos desportivos e procura parceiros para participar." },
-  { icon: Ticket, title: "VENDE O TEU BILHETE", text: "Já não vais à prova? Anuncia o teu bilhete na app, sem comissões. A venda, o pagamento e a transferência são tratados diretamente entre atletas." },
-  { icon: Globe2, title: "EXPLORA COMUNIDADES", text: "Conhece pessoas e integra comunidades com interesses semelhantes." },
-  { icon: UserCheck, title: "ENCONTRA COACHES", text: "Descobre profissionais de exercício físico que podem ajudar-te a evoluir." },
-];
-
-export function Features() {
-  return (
-    <section className="bg-muted">
-      <div className={`py-8 md:py-16 ${wrap}`}>
-        <p className="eyebrow"><T>{"Funcionalidades"}</T></p>
-        <h2 className="mt-4 max-w-3xl text-3xl md:text-5xl"><T>{"UM HUB. "}</T><span className="text-primary"><T>{"MUITAS POSSIBILIDADES."}</T></span></h2>
-        <ul className="mt-10 divide-y divide-border border-y border-border md:mt-12">
-          <T>{features.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-5 md:grid-cols-[3rem_1fr_1.2fr] md:gap-8 md:py-6">
-              <Icon className="order-2 justify-self-end text-primary md:order-none md:justify-self-start" size={28} strokeWidth={1.5} />
-              <h3 className="order-1 text-xl md:order-none md:text-2xl"><T>{title}</T></h3>
-              <p className="order-3 col-span-2 text-muted-foreground md:order-none md:col-span-1"><T>{text}</T></p>
-            </li>
-          ))}</T>
-        </ul>
       </div>
     </section>
   );
